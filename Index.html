@@ -1,0 +1,4154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wedding Planner</title>
+<style>
+/* ── Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary:       #8B6FA8;
+  --primary-light: #F3EDF8;
+  --blush:         #D4A5B8;
+  --blush-light:   #FDF0F5;
+  --bg:            #F9F7FB;
+  --card:          #FFFFFF;
+  --border:        #E8E2EE;
+  --text:          #2C2435;
+  --muted:         #7A6D88;
+  --success:       #3D9970;
+  --success-bg:    #EDFAF4;
+  --warn:          #C78A2A;
+  --warn-bg:       #FEF7EC;
+  --danger:        #C94040;
+  --danger-bg:     #FDEAEA;
+  --info:          #4A7FC1;
+  --info-bg:       #EEF4FC;
+  --radius:        12px;
+  --radius-sm:     8px;
+  --gap:           20px;
+  --header-bg:     #8B6FA8;
+  --header-text:   #FFFFFF;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+  min-height: 100vh;
+}
+
+/* ── Layout ── */
+#app { display: flex; flex-direction: column; min-height: 100vh; }
+
+header {
+  background: var(--header-bg);
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--header-text);
+}
+
+.header-title .ring { font-size: 20px; }
+.header-wedding-name { color: rgba(255,255,255,0.85); }
+
+.header-actions { display: flex; gap: 8px; align-items: center; }
+.header-date-badge {
+  background: rgba(255,255,255,0.2);
+  color: var(--header-text);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ── Nav Tabs ── */
+nav {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+nav::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 18px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  font-weight: 600;
+}
+.tab-btn .tab-icon { font-size: 15px; }
+
+/* ── Main Content ── */
+main { flex: 1; padding: 24px; max-width: 1200px; width: 100%; margin: 0 auto; }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── Cards ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.card-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+/* ── Grid layouts ── */
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap); }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--gap); }
+
+.section-gap { margin-bottom: var(--gap); }
+.section-gap-lg { margin-bottom: 32px; }
+
+/* ── Stat cards ── */
+.stat-card { display: flex; flex-direction: column; gap: 6px; }
+.stat-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.1;
+}
+.stat-value.lg { font-size: 32px; }
+.stat-sub { font-size: 12px; color: var(--muted); }
+
+/* ── Budget health card ── */
+.budget-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.budget-row:last-child { border-bottom: none; }
+.budget-row-label { font-size: 13px; color: var(--muted); }
+.budget-row-value { font-size: 14px; font-weight: 600; }
+
+.progress-wrap { margin-top: 14px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.progress-bar-bg {
+  background: var(--border);
+  border-radius: 6px;
+  height: 8px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.4s ease;
+}
+.progress-bar-fill.green  { background: var(--success); }
+.progress-bar-fill.yellow { background: var(--warn); }
+.progress-bar-fill.red    { background: var(--danger); }
+
+/* ── Phase progress ── */
+.phase-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.phase-row:last-child { border-bottom: none; }
+.phase-name { font-size: 12px; color: var(--muted); width: 120px; flex-shrink: 0; }
+.phase-bar-wrap { flex: 1; background: var(--border); border-radius: 4px; height: 6px; overflow: hidden; }
+.phase-bar-fill { height: 100%; background: var(--primary); border-radius: 4px; }
+.phase-pct { font-size: 12px; font-weight: 600; width: 36px; text-align: right; color: var(--text); }
+
+/* ── Vendor status card ── */
+.vendor-status-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+.vendor-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  flex: 1;
+  min-width: 80px;
+}
+.vendor-badge.signed   { background: var(--success-bg); }
+.vendor-badge.draft    { background: var(--warn-bg); }
+.vendor-badge.unbooked { background: var(--bg); border: 1px solid var(--border); }
+.vendor-badge-count { font-size: 28px; font-weight: 700; }
+.vendor-badge.signed   .vendor-badge-count { color: var(--success); }
+.vendor-badge.draft    .vendor-badge-count { color: var(--warn); }
+.vendor-badge.unbooked .vendor-badge-count { color: var(--muted); }
+.vendor-badge-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+.vendor-badge.signed   .vendor-badge-label { color: var(--success); }
+.vendor-badge.draft    .vendor-badge-label { color: var(--warn); }
+.vendor-badge.unbooked .vendor-badge-label { color: var(--muted); }
+
+/* ── Urgent tasks ── */
+.urgent-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.urgent-item:last-child { border-bottom: none; }
+.urgent-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+.urgent-dot.red    { background: var(--danger); }
+.urgent-dot.yellow { background: var(--warn); }
+.urgent-info { flex: 1; }
+.urgent-name { font-size: 13px; font-weight: 500; }
+.urgent-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.urgent-date {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.urgent-date.red    { background: var(--danger-bg); color: var(--danger); }
+.urgent-date.yellow { background: var(--warn-bg); color: var(--warn); }
+
+/* ── Budget category chart ── */
+.budget-cat-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+.budget-cat-label { font-size: 12px; width: 110px; flex-shrink: 0; color: var(--text); }
+.budget-cat-bar-wrap { flex: 1; background: var(--border); border-radius: 4px; height: 14px; overflow: hidden; }
+.budget-cat-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+.budget-cat-amounts { font-size: 11px; color: var(--muted); width: 130px; text-align: right; flex-shrink: 0; }
+
+/* ── Empty state ── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  color: var(--muted);
+  text-align: center;
+  gap: 8px;
+}
+.empty-state .empty-icon { font-size: 36px; }
+.empty-state p { font-size: 13px; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  text-decoration: none;
+}
+.btn:hover { opacity: 0.85; }
+.btn-primary { background: var(--primary); color: white; }
+.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-danger { background: var(--danger); color: #fff; border: none; }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+/* Header button overrides — always visible on colored header */
+header .btn-ghost {
+  background: rgba(255,255,255,0.15);
+  border-color: rgba(255,255,255,0.35);
+  color: var(--header-text);
+}
+header .btn-ghost:hover { background: rgba(255,255,255,0.28); }
+header .theme-gear-btn {
+  border-color: rgba(255,255,255,0.35);
+  color: var(--header-text);
+}
+header .theme-gear-btn:hover { background: rgba(255,255,255,0.2); }
+
+/* ── Badge / pill ── */
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.pill-green  { background: var(--success-bg); color: var(--success); }
+.pill-yellow { background: var(--warn-bg);    color: var(--warn); }
+.pill-red    { background: var(--danger-bg);  color: var(--danger); }
+.pill-blue   { background: var(--info-bg);    color: var(--info); }
+.pill-gray   { background: var(--bg);         color: var(--muted); border: 1px solid var(--border); }
+
+/* ── Section title ── */
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.section-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+/* ── Toast ── */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--text);
+  color: white;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+#toast.success { background: var(--success); }
+#toast.warn    { background: var(--warn); }
+#toast.error   { background: var(--danger); }
+
+/* ── Setup modal ── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 20, 40, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 20px;
+}
+.overlay.hidden { display: none; }
+
+.modal {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 32px;
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-header { margin-bottom: 24px; }
+.modal-title { font-size: 20px; font-weight: 700; }
+.modal-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+.form-input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 14px;
+  color: var(--text);
+  background: white;
+  transition: border-color 0.15s;
+  font-family: inherit;
+}
+.form-input:focus { outline: none; border-color: var(--primary); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+/* ── Setup steps ── */
+.setup-steps { display: flex; gap: 6px; margin-bottom: 24px; }
+.setup-step-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--border);
+  transition: background 0.2s;
+}
+.setup-step-dot.active { background: var(--primary); }
+.setup-step-dot.done   { background: var(--success); }
+
+/* ── Welcome screen ── */
+.welcome-icon { font-size: 48px; margin-bottom: 12px; }
+
+/* ── Dashboard specific ── */
+.dash-grid-top {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+.dash-grid-mid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+.dash-grid-bot {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+
+.glance-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.days-remaining {
+  font-size: 48px;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1;
+}
+.days-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ── Color palette for category bars ── */
+.cat-venue        { background: #8B6FA8; }
+.cat-catering     { background: #D4A5B8; }
+.cat-photography  { background: #4A7FC1; }
+.cat-flowers      { background: #5BAD8A; }
+.cat-music        { background: #E5873A; }
+.cat-rentals      { background: #9DB0CC; }
+.cat-other        { background: #B8B0C8; }
+
+/* ── Warning banner ── */
+.warning-banner {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--warn);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--gap);
+}
+
+/* ── Placeholder tabs ── */
+.placeholder-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  text-align: center;
+  gap: 12px;
+}
+.placeholder-tab .ph-icon { font-size: 56px; opacity: 0.3; }
+.placeholder-tab h2 { font-size: 22px; font-weight: 700; color: var(--text); }
+.placeholder-tab p { font-size: 14px; color: var(--muted); max-width: 380px; }
+.coming-soon { display: inline-block; background: var(--primary-light); color: var(--primary); padding: 3px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; }
+
+/* ── App Modal (wider than setup modal) ── */
+#app-modal { max-width: 580px; }
+
+/* ── Tab-level header ── */
+.tab-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; flex-wrap:wrap; gap:12px; }
+.tab-header-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+
+/* ── Phase Accordion ── */
+.phase-accordion { margin-bottom:8px; }
+.phase-accordion-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:13px 18px; background:var(--card);
+  border:1px solid var(--border); border-radius:var(--radius-sm);
+  cursor:pointer; user-select:none; transition:background 0.15s;
+}
+.phase-accordion-header:hover { background:var(--bg); }
+.phase-accordion.open .phase-accordion-header { border-radius:var(--radius-sm) var(--radius-sm) 0 0; }
+.phase-accordion-body {
+  background:var(--card); border:1px solid var(--border); border-top:none;
+  border-radius:0 0 var(--radius-sm) var(--radius-sm); padding:0 18px;
+}
+.acc-arrow { color:var(--muted); font-size:11px; transition:transform 0.2s; display:inline-block; }
+.phase-accordion.open .acc-arrow { transform:rotate(180deg); }
+
+/* ── Task rows ── */
+.task-row {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 0; border-bottom:1px solid var(--border);
+}
+.task-row:last-child { border-bottom:none; }
+.task-checkbox { width:16px; height:16px; cursor:pointer; accent-color:var(--primary); flex-shrink:0; }
+.task-main { flex:1; min-width:0; }
+.task-name { font-size:13px; font-weight:500; }
+.task-meta { font-size:11px; color:var(--muted); margin-top:2px; }
+.task-complete .task-name { text-decoration:line-through; color:var(--muted); }
+.task-actions { display:flex; gap:4px; flex-shrink:0; }
+
+/* ── Data Table ── */
+.data-table { width:100%; border-collapse:collapse; }
+.data-table th {
+  font-size:11px; font-weight:600; text-transform:uppercase;
+  letter-spacing:0.05em; color:var(--muted); padding:9px 12px;
+  text-align:left; border-bottom:2px solid var(--border); white-space:nowrap;
+  cursor:pointer; user-select:none;
+}
+.data-table th:hover { color:var(--text); }
+.data-table td { padding:10px 12px; font-size:13px; border-bottom:1px solid var(--border); vertical-align:middle; }
+.data-table tbody tr:hover td { background:var(--bg); }
+.data-table .detail-row td { background:var(--bg); padding:16px 20px; }
+.data-table .detail-row:hover td { background:var(--bg); }
+.data-table tfoot td { padding:10px 12px; font-size:13px; border-top:2px solid var(--border); font-weight:700; }
+
+/* ── Filter bar ── */
+.filter-bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
+.filter-select, .filter-search {
+  border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:7px 10px; font-size:13px; color:var(--text);
+  background:white; font-family:inherit;
+}
+.filter-select:focus, .filter-search:focus { outline:none; border-color:var(--primary); }
+.filter-search { flex:1; min-width:160px; }
+
+/* ── Inline editable input ── */
+.inline-input {
+  border:1px solid transparent; border-radius:4px;
+  padding:3px 6px; font-size:13px; color:var(--text);
+  background:transparent; width:100%; font-family:inherit; text-align:right;
+}
+.inline-input:hover { border-color:var(--border); }
+.inline-input:focus { outline:none; border-color:var(--primary); background:white; }
+
+/* ── Contract checklist ── */
+.checklist-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.checklist-item {
+  display:flex; align-items:center; gap:8px;
+  font-size:12px; padding:5px 8px; border-radius:6px;
+  cursor:pointer; border:1px solid var(--border); background:white;
+}
+.checklist-item:hover { background:var(--bg); }
+.checklist-item input[type=checkbox] { accent-color:var(--primary); width:14px; height:14px; cursor:pointer; flex-shrink:0; }
+.checklist-item.checked { color:var(--muted); background:var(--success-bg); border-color:var(--success-bg); }
+.checklist-item.checked span { text-decoration:line-through; }
+
+/* ── Budget alerts ── */
+.budget-alert {
+  display:flex; align-items:center; gap:8px; padding:10px 14px;
+  border-radius:var(--radius-sm); font-size:12px; font-weight:500; margin-bottom:12px;
+}
+.budget-alert.warn   { background:var(--warn-bg);   color:var(--warn);   border:1px solid var(--warn); }
+.budget-alert.danger { background:var(--danger-bg); color:var(--danger); border:1px solid var(--danger); }
+
+/* ── View toggle ── */
+.view-toggle { display:flex; border:1px solid var(--border); border-radius:var(--radius-sm); overflow:hidden; }
+.view-toggle button {
+  border:none; background:white; padding:6px 14px; font-size:12px;
+  font-weight:600; cursor:pointer; color:var(--muted); font-family:inherit;
+  transition:background 0.15s, color 0.15s;
+}
+.view-toggle button.active { background:var(--primary); color:white; }
+
+/* ── Vendor detail sections ── */
+.detail-section-title {
+  font-size:11px; font-weight:600; text-transform:uppercase;
+  letter-spacing:0.05em; color:var(--muted); margin-bottom:10px;
+}
+.detail-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+.detail-kv { display:flex; flex-direction:column; gap:2px; }
+.detail-k { font-size:11px; color:var(--muted); }
+.detail-v { font-size:13px; font-weight:500; }
+
+/* ── Decision cards ── */
+.decision-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:12px; }
+.decision-card.locked { border-color:var(--success); }
+.radio-options { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.radio-option {
+  display:flex; align-items:flex-start; gap:8px; padding:10px 14px;
+  border:1.5px solid var(--border); border-radius:var(--radius-sm); cursor:pointer;
+  transition:border-color .15s, background .15s; flex:1; min-width:130px; max-width:220px;
+}
+.radio-option:hover { border-color:var(--primary); background:var(--primary-light); }
+.radio-option.selected { border-color:var(--primary); background:var(--primary-light); }
+.radio-option.p2sel { border-color:var(--blush); background:var(--blush-light); }
+.radio-option.agreed { border-color:var(--success); background:var(--success-bg); }
+.radio-opt-label { font-size:13px; font-weight:600; }
+.radio-opt-desc  { font-size:11px; color:var(--muted); margin-top:2px; line-height:1.4; }
+.consensus-row { display:flex; align-items:center; gap:10px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); flex-wrap:wrap; font-size:12px; }
+.con-badge { padding:2px 9px; border-radius:10px; font-size:11px; font-weight:600; }
+.con-agreed  { background:var(--success-bg); color:var(--success); }
+.con-discuss { background:var(--danger-bg);  color:var(--danger); }
+.con-pending { background:var(--warn-bg);    color:var(--warn); }
+
+/* ── Sub-tabs (guest views) ── */
+.sub-tabs { display:flex; gap:0; border-bottom:1px solid var(--border); margin-bottom:20px; }
+.sub-tab-btn {
+  padding:8px 16px; border:none; background:none; cursor:pointer;
+  font-size:13px; font-weight:500; color:var(--muted);
+  border-bottom:2px solid transparent; margin-bottom:-1px; font-family:inherit;
+}
+.sub-tab-btn:hover { color:var(--text); }
+.sub-tab-btn.active { color:var(--primary); border-bottom-color:var(--primary); font-weight:600; }
+
+/* ── Dietary chips ── */
+.dietary-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.d-chip {
+  padding:3px 10px; border-radius:12px; font-size:12px; font-weight:500;
+  cursor:pointer; background:var(--primary-light); color:var(--primary); border:1px solid transparent;
+  transition:background .15s;
+}
+.d-chip:hover { background:var(--primary); color:white; }
+.d-chip.active { background:var(--primary); color:white; }
+
+/* ── RSVP filter buttons ── */
+.rsvp-filter-bar { display:flex; gap:6px; flex-wrap:wrap; }
+.rsvp-btn {
+  padding:5px 14px; border-radius:20px; border:1px solid var(--border);
+  background:white; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit;
+  transition:background .15s, border-color .15s;
+}
+.rsvp-btn:hover { border-color:var(--primary); }
+.rsvp-btn.active { background:var(--primary); color:white; border-color:var(--primary); }
+
+/* ── Print cards ── */
+.print-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+.print-card {
+  display:flex; flex-direction:column; gap:6px; padding:16px;
+  border:1px solid var(--border); border-radius:var(--radius-sm); background:white;
+  cursor:pointer; transition:border-color .15s;
+}
+.print-card:hover { border-color:var(--primary); }
+.print-card-icon { font-size:26px; }
+.print-card-title { font-size:13px; font-weight:700; }
+.print-card-desc  { font-size:12px; color:var(--muted); flex:1; }
+
+/* ── Storage usage ── */
+.storage-bar-bg { background:var(--border); border-radius:4px; height:8px; overflow:hidden; margin:6px 0; }
+.storage-bar-fill { height:100%; background:var(--primary); border-radius:4px; transition:width .4s; }
+
+/* ── Import area ── */
+.import-area {
+  border:2px dashed var(--border); border-radius:var(--radius-sm);
+  padding:24px; text-align:center; cursor:pointer; transition:border-color .15s, background .15s;
+}
+.import-area:hover { border-color:var(--primary); background:var(--primary-light); }
+
+/* ── Vendor brief ── */
+.brief-ta { width:100%; font-family:monospace; font-size:12px; line-height:1.6;
+  border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; resize:vertical; }
+
+/* ── Budget Category Cards ── */
+.budget-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.budget-cat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s;
+}
+.budget-cat-card:hover { border-color: var(--primary); }
+.budget-cat-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.budget-cat-card-name {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text);
+  line-height: 1.3;
+}
+.budget-cat-card-nums {
+  display: flex;
+  gap: 0;
+  margin-bottom: 10px;
+}
+.budget-cat-stat { display: flex; flex-direction: column; gap: 1px; flex: 1; }
+.budget-cat-stat + .budget-cat-stat { border-left: 1px solid var(--border); padding-left: 10px; margin-left: 10px; }
+.budget-cat-stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+.budget-cat-stat-value { font-size: 17px; font-weight: 700; color: var(--text); }
+.budget-mini-bar-wrap { background: var(--border); border-radius: 4px; height: 5px; overflow: hidden; }
+.budget-mini-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
+.budget-cat-card-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.budget-overview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+/* ── Payment Schedule ── */
+.pay-group { margin-bottom: 24px; }
+.pay-group:last-child { margin-bottom: 0; }
+.pay-group-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--muted);
+  padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 4px;
+}
+.pay-group-title.pay-urgent { color: var(--danger); }
+.pay-empty { font-size: 13px; color: var(--muted); padding: 10px 0; }
+.pay-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.pay-item:last-child { border-bottom: none; }
+
+/* ── Responsive updates ── */
+@media (max-width: 900px) {
+  .dash-grid-top { grid-template-columns: repeat(2, 1fr); }
+  .dash-grid-bot { grid-template-columns: 1fr; }
+  .checklist-grid { grid-template-columns: 1fr; }
+  .budget-cat-grid { grid-template-columns: repeat(2, 1fr); }
+}
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .dash-grid-top { grid-template-columns: repeat(2, 1fr); }
+  .dash-grid-bot { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  main { padding: 16px; }
+  .dash-grid-top { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .dash-grid-mid { grid-template-columns: 1fr; }
+  .dash-grid-bot { grid-template-columns: 1fr; }
+  .tab-btn { padding: 12px 14px; font-size: 12px; }
+  header { padding: 0 16px; }
+  .modal { padding: 24px 20px; }
+  .days-remaining { font-size: 36px; }
+  .stat-value { font-size: 22px; }
+  .budget-cat-grid { grid-template-columns: 1fr; }
+  .budget-overview-grid { grid-template-columns: 1fr; gap: 16px; }
+}
+
+/* ── Theme Picker ── */
+.theme-picker-overlay {
+  position: fixed; inset: 0;
+  z-index: 500;
+  background: transparent;
+}
+.theme-picker-overlay.hidden { display: none; }
+.theme-picker-panel {
+  position: absolute; top: 60px; right: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  width: 272px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.14);
+  z-index: 501;
+}
+.theme-picker-title { font-weight: 700; font-size: 14px; }
+.theme-swatches { display: flex; flex-direction: column; gap: 6px; margin: 14px 0; }
+.theme-swatch {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: var(--radius-sm);
+  border: 2px solid transparent; cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+  user-select: none;
+}
+.theme-swatch:hover { background: var(--bg); }
+.theme-swatch.active { border-color: var(--primary); }
+.swatch-dots { display: flex; gap: 5px; }
+.swatch-dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.1); flex-shrink: 0; }
+.theme-swatch-name { font-size: 13px; font-weight: 500; flex: 1; }
+.swatch-check { font-size: 12px; color: var(--primary); }
+.theme-divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+.theme-custom-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; }
+.theme-custom-row { display: flex; gap: 12px; align-items: center; }
+.color-pick-group { display: flex; align-items: center; gap: 6px; flex: 1; }
+.color-pick-group label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.color-pick-group input[type="color"] { width: 36px; height: 28px; border: 1px solid var(--border); border-radius: 6px; padding: 2px; cursor: pointer; background: none; }
+.theme-picker-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+.theme-gear-btn {
+  background: none; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  cursor: pointer; color: var(--muted); padding: 4px 8px;
+  font-size: 16px; line-height: 1; transition: color 0.15s, border-color 0.15s;
+  display: flex; align-items: center;
+}
+.theme-gear-btn:hover { color: var(--primary); border-color: var(--primary); }
+
+/* ── Print ── */
+@media print {
+  header, nav, #toast, .overlay { display: none !important; }
+  body { background: white; }
+  .card { border: 1px solid #ccc; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<!-- Setup Overlay -->
+<div class="overlay" id="setup-overlay">
+  <div class="modal" id="setup-modal">
+    <!-- filled dynamically -->
+  </div>
+</div>
+
+<!-- App Modal -->
+<div class="overlay hidden" id="app-modal-overlay">
+  <div class="modal" id="app-modal">
+    <div id="app-modal-content"></div>
+  </div>
+</div>
+
+<!-- Theme Picker -->
+<div class="theme-picker-overlay hidden" id="theme-picker-overlay" onclick="if(event.target===this)closeThemePicker()">
+  <div class="theme-picker-panel" id="theme-picker-panel"></div>
+</div>
+
+<!-- App -->
+<div id="app" style="display:none;">
+  <header>
+    <div class="header-title">
+      <span class="ring">💍</span>
+      <span>Wedding Planner</span>
+      <span class="header-wedding-name" id="header-wedding-name"></span>
+    </div>
+    <div class="header-actions">
+      <span class="header-date-badge" id="header-date-badge"></span>
+      <button class="btn btn-ghost btn-sm" onclick="showSetupEdit()">Settings</button>
+      <button class="theme-gear-btn" onclick="toggleThemePicker()" title="Color theme" id="theme-gear-btn">🎨</button>
+    </div>
+  </header>
+
+  <nav id="main-nav">
+    <button class="tab-btn active" data-tab="dashboard">
+      <span class="tab-icon">📊</span> Dashboard
+    </button>
+    <button class="tab-btn" data-tab="decisions">
+      <span class="tab-icon">✅</span> Decisions
+    </button>
+    <button class="tab-btn" data-tab="timeline">
+      <span class="tab-icon">📅</span> Timeline
+    </button>
+    <button class="tab-btn" data-tab="budget">
+      <span class="tab-icon">💰</span> Budget
+    </button>
+    <button class="tab-btn" data-tab="vendors">
+      <span class="tab-icon">🤝</span> Vendors
+    </button>
+    <button class="tab-btn" data-tab="guests">
+      <span class="tab-icon">👥</span> Guests
+    </button>
+    <button class="tab-btn" data-tab="printables">
+      <span class="tab-icon">🖨️</span> Printables
+    </button>
+  </nav>
+
+  <main>
+    <div class="tab-panel active" id="panel-dashboard"></div>
+    <div class="tab-panel" id="panel-decisions"></div>
+    <div class="tab-panel" id="panel-timeline"></div>
+    <div class="tab-panel" id="panel-budget"></div>
+    <div class="tab-panel" id="panel-vendors"></div>
+    <div class="tab-panel" id="panel-guests"></div>
+    <div class="tab-panel" id="panel-printables"></div>
+  </main>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+// ─────────────────────────────────────────────
+// CONSTANTS & DEFAULTS
+// ─────────────────────────────────────────────
+const STORAGE_KEY = 'wcc_v1';
+const THEME_KEY   = 'appTheme';
+
+
+const THEMES = [
+  { id: 'blush-romance',  name: 'Blush Romance',  primary: '#C87DA0', bg: '#FFF8F5', card: '#FFFFFF' },
+  { id: 'sage-garden',    name: 'Sage Garden',    primary: '#6A9E6A', bg: '#F5F9F5', card: '#FFFFFF' },
+  { id: 'navy-elegance',  name: 'Navy Elegance',  primary: '#1B4F8A', bg: '#F5F7FA', card: '#FFFFFF' },
+  { id: 'gold-glamour',   name: 'Gold Glamour',   primary: '#C9A227', bg: '#FFF9F0', card: '#FFFFFF' },
+  { id: 'lavender-dream', name: 'Lavender Dream', primary: '#8B6FA8', bg: '#F9F5FB', card: '#FFFFFF' },
+  { id: 'coral-sunset',   name: 'Coral Sunset',   primary: '#D9663A', bg: '#FFF5F0', card: '#FFFFFF' },
+  { id: 'emerald-forest', name: 'Emerald Forest', primary: '#2D6B2D', bg: '#F3F9F3', card: '#FFFFFF' },
+  { id: 'rose-gold',      name: 'Rose Gold',      primary: '#B76E79', bg: '#FAF6F4', card: '#FFFFFF' },
+];
+
+// ─────────────────────────────────────────────
+// THEME
+// ─────────────────────────────────────────────
+function contrastColor(hex) {
+  if (!hex || hex.length < 4) return '#FFFFFF';
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return (0.299*r + 0.587*g + 0.114*b) / 255 > 0.55 ? '#2C2435' : '#FFFFFF';
+}
+
+function applyTheme(theme) {
+  const r = document.documentElement;
+  const headerText = contrastColor(theme.primary);
+  r.style.setProperty('--primary',       theme.primary);
+  r.style.setProperty('--primary-light', theme.primaryLight || lighten(theme.primary));
+  r.style.setProperty('--blush',         theme.secondary   || theme.primary);
+  r.style.setProperty('--blush-light',   theme.secondaryLight || lighten(theme.secondary || theme.primary));
+  r.style.setProperty('--header-bg',     theme.primary);
+  r.style.setProperty('--header-text',   headerText);
+  if (theme.bg)   r.style.setProperty('--bg',   theme.bg);
+  if (theme.card) r.style.setProperty('--card', theme.card);
+}
+
+function loadTheme() {
+  try {
+    const t = JSON.parse(localStorage.getItem(THEME_KEY));
+    if (t && t.primary) applyTheme(t);
+  } catch(e) {}
+}
+
+function saveTheme(theme) {
+  localStorage.setItem(THEME_KEY, JSON.stringify(theme));
+}
+
+function currentThemeId() {
+  try {
+    const t = JSON.parse(localStorage.getItem(THEME_KEY));
+    return t && t.id ? t.id : 'lavender';
+  } catch(e) { return 'lavender'; }
+}
+
+function toggleThemePicker() {
+  const el = document.getElementById('theme-picker-overlay');
+  if (el.classList.contains('hidden')) {
+    openThemePicker();
+  } else {
+    closeThemePicker();
+  }
+}
+
+function openThemePicker() {
+  _pickerSelectedId = null; // reset to saved state on each open
+  renderThemePicker();
+  document.getElementById('theme-picker-overlay').classList.remove('hidden');
+}
+
+function closeThemePicker() {
+  // revert any unsaved preview to the saved theme
+  loadTheme();
+  document.getElementById('theme-picker-overlay').classList.add('hidden');
+}
+
+let _pickerSelectedId = null; // tracks in-picker selection before Apply
+
+function renderThemePicker() {
+  const savedId = currentThemeId();
+  if (_pickerSelectedId === null) _pickerSelectedId = savedId;
+  const activeId = _pickerSelectedId;
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(THEME_KEY)) || {}; } catch(e) { return {}; } })();
+  const curPrimary = saved.primary || '#8B6FA8';
+  const curBg      = saved.bg      || '#F9F7FB';
+
+  document.getElementById('theme-picker-panel').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="theme-picker-title">Color Theme</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeThemePicker()" style="padding:2px 8px;">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">
+      ${THEMES.map(t => `
+        <div class="theme-swatch ${t.id === activeId ? 'active' : ''}" onclick="previewAndSelectTheme('${t.id}')"
+             style="padding:6px 8px;">
+          <div class="swatch-dots">
+            <div class="swatch-dot" style="background:${t.primary}"></div>
+            <div class="swatch-dot" style="background:${t.bg};border:1px solid #ccc;"></div>
+          </div>
+          <span class="theme-swatch-name" style="font-size:12px;">${esc(t.name)}</span>
+          ${t.id === activeId ? '<span class="swatch-check">✓</span>' : ''}
+        </div>
+      `).join('')}
+    </div>
+    <hr class="theme-divider">
+    <div class="theme-custom-label">Custom Colors</div>
+    <div class="theme-custom-row" style="flex-wrap:wrap;gap:8px;">
+      <div class="color-pick-group">
+        <label>Primary</label>
+        <input type="color" id="cp-primary" value="${curPrimary}" oninput="liveCustomTheme()">
+      </div>
+      <div class="color-pick-group">
+        <label>Background</label>
+        <input type="color" id="cp-bg" value="${curBg}" oninput="liveCustomTheme()">
+      </div>
+    </div>
+    <div class="theme-picker-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeThemePicker()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="applyCurrentTheme()">Apply</button>
+    </div>
+  `;
+}
+
+function previewAndSelectTheme(id) {
+  const t = THEMES.find(x => x.id === id);
+  if (!t) return;
+  _pickerSelectedId = id;
+  applyTheme({ ...t, primaryLight: lighten(t.primary), secondary: t.primary, secondaryLight: lighten(t.primary) });
+  renderThemePicker();
+}
+
+function liveCustomTheme() {
+  const primary = document.getElementById('cp-primary').value;
+  const bg      = (document.getElementById('cp-bg') || {value: '#F9F7FB'}).value;
+  applyTheme({ primary, primaryLight: lighten(primary), bg, card: '#FFFFFF' });
+  _pickerSelectedId = '';
+  document.querySelectorAll('.theme-swatch').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.swatch-check').forEach(el => el.remove());
+}
+
+function lighten(hex) {
+  // produce a very pale (~10% opacity) tint by blending toward white
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  const mix = v => Math.round(v * 0.12 + 255 * 0.88);
+  return `rgb(${mix(r)},${mix(g)},${mix(b)})`;
+}
+
+function applyCurrentTheme() {
+  const primary = document.getElementById('cp-primary') && document.getElementById('cp-primary').value;
+  const bg      = document.getElementById('cp-bg')      && document.getElementById('cp-bg').value;
+  const preset  = THEMES.find(t => t.id === _pickerSelectedId);
+  const theme   = preset
+    ? { ...preset, primaryLight: lighten(preset.primary), secondary: preset.primary, secondaryLight: lighten(preset.primary) }
+    : { id: 'custom', primary, primaryLight: lighten(primary), bg: bg||'#F9F7FB', card: '#FFFFFF' };
+  applyTheme(theme);
+  saveTheme(theme);
+  closeThemePicker();
+  toast('Theme applied!', 'success');
+}
+
+const PHASES = [
+  { id: 'p12m', label: '12+ Months' },
+  { id: 'p6m',  label: '6–9 Months' },
+  { id: 'p3m',  label: '3–5 Months' },
+  { id: 'p1m',  label: '1–3 Months' },
+  { id: 'pwk',  label: 'Week-of' },
+  { id: 'pday', label: 'Day-of' },
+];
+
+const DEFAULT_BUDGET_CATEGORIES = [
+  { id: 'cat_venue',  name: 'Venue',                     color: '#8B6FA8' },
+  { id: 'cat_cat',    name: 'Catering & Bar',            color: '#D4756A' },
+  { id: 'cat_photo',  name: 'Photography & Videography', color: '#4A7FC1' },
+  { id: 'cat_flow',   name: 'Flowers & Decorations',     color: '#5BAD8A' },
+  { id: 'cat_music',  name: 'Music & Entertainment',     color: '#E5873A' },
+  { id: 'cat_rent',   name: 'Rentals & Equipment',       color: '#9DB0CC' },
+  { id: 'cat_gift',   name: 'Gifts & Favors',            color: '#C9A227' },
+  { id: 'cat_other',  name: 'Other & Miscellaneous',     color: '#B8B0C8' },
+];
+
+const DECISIONS_CONFIG = [
+  { key:'formality',  icon:'👔', question:'Wedding Formality', options:[
+    {label:'Formal',      desc:'Black tie or cocktail, structured reception'},
+    {label:'Casual',      desc:'Relaxed dress code, informal celebration'},
+    {label:'Semi-formal', desc:'Smart casual with elegant touches'},
+    {label:'Mix',         desc:'Formal ceremony, casual reception'},
+  ]},
+  { key:'venueType',  icon:'🏛️', question:'Venue Type', options:[
+    {label:'Ballroom',    desc:'Indoor venue with full amenities'},
+    {label:'Outdoor',     desc:'Garden, winery, or scenic open-air'},
+    {label:'Backyard',    desc:'Private home or backyard setting'},
+    {label:'Destination', desc:'Travel to a special location'},
+  ]},
+  { key:'guestCount', icon:'👥', question:'Guest Count', options:[
+    {label:'Under 50',  desc:'Intimate micro-wedding or elopement'},
+    {label:'50–100',    desc:'Small, personal celebration'},
+    {label:'100–200',   desc:'Mid-size traditional wedding'},
+    {label:'200+',      desc:'Large celebration'},
+  ]},
+  { key:'catering',   icon:'🍽️', question:'Catering Style', options:[
+    {label:'Plated',       desc:'Formal sit-down dinner service'},
+    {label:'Buffet',       desc:'Self-serve stations, wide variety'},
+    {label:'Family-style', desc:'Shared platters on each table'},
+    {label:'Appetizers',   desc:'Cocktail-style with small bites'},
+  ]},
+  { key:'music',      icon:'🎵', question:'Music', options:[
+    {label:'DJ',       desc:'Professional DJ with lighting and gear'},
+    {label:'Band',     desc:'Live band for ceremony and/or reception'},
+    {label:'Playlist', desc:'Curated playlist, self-managed'},
+    {label:'Both',     desc:'Band for ceremony, DJ for reception'},
+  ]},
+  { key:'colors',     icon:'🎨', question:'Color Scheme', options:[
+    {label:'Classic White', desc:'Timeless white, ivory, and cream'},
+    {label:'Blush & Rose',  desc:'Soft pinks and dusty rose tones'},
+    {label:'Sage & Green',  desc:'Earthy botanical tones'},
+    {label:'Navy & Gold',   desc:'Elegant dark blue with gold accents'},
+    {label:'Custom',        desc:'Your own unique palette'},
+  ]},
+];
+
+const DEFAULT_TASKS = [
+  { phase:'p12m', name:'Set overall wedding budget',               owner:'Both' },
+  { phase:'p12m', name:'Choose your wedding date',                 owner:'Both' },
+  { phase:'p12m', name:'Create initial guest list',                owner:'Both' },
+  { phase:'p12m', name:'Research and book venue',                  owner:'Both' },
+  { phase:'p12m', name:'Announce engagement',                      owner:'Both' },
+  { phase:'p12m', name:'Consider hiring a wedding coordinator',    owner:'Both' },
+  { phase:'p6m',  name:'Book photographer',                        owner:'Both' },
+  { phase:'p6m',  name:'Book caterer',                             owner:'Both' },
+  { phase:'p6m',  name:'Send save-the-dates',                      owner:'Both' },
+  { phase:'p6m',  name:'Ask wedding party members',                owner:'Both' },
+  { phase:'p6m',  name:'Book officiant',                           owner:'Both' },
+  { phase:'p6m',  name:'Begin dress / suit shopping',              owner:'Both' },
+  { phase:'p6m',  name:'Research and book florist',                owner:'Both' },
+  { phase:'p6m',  name:'Book band or DJ',                          owner:'Both' },
+  { phase:'p6m',  name:'Create wedding registry',                  owner:'Both' },
+  { phase:'p3m',  name:'Send wedding invitations',                 owner:'Both' },
+  { phase:'p3m',  name:'Schedule dress / suit fittings',           owner:'Both' },
+  { phase:'p3m',  name:'Finalize ceremony details with officiant', owner:'Both' },
+  { phase:'p3m',  name:'Finalize reception menu',                  owner:'Both' },
+  { phase:'p3m',  name:'Book hair and makeup',                     owner:'Both' },
+  { phase:'p3m',  name:'Plan and book honeymoon',                  owner:'Both' },
+  { phase:'p3m',  name:'Arrange guest transportation',             owner:'Both' },
+  { phase:'p3m',  name:'Book hotel room block for guests',         owner:'Both' },
+  { phase:'p1m',  name:'Finalize seating chart',                   owner:'Both' },
+  { phase:'p1m',  name:'Confirm all vendors',                      owner:'Both' },
+  { phase:'p1m',  name:'Get marriage license',                     owner:'Both' },
+  { phase:'p1m',  name:'Final dress / suit fitting',               owner:'Both' },
+  { phase:'p1m',  name:'Write vows',                               owner:'Both' },
+  { phase:'p1m',  name:'Create day-of timeline',                   owner:'Both' },
+  { phase:'p1m',  name:'Plan rehearsal dinner',                    owner:'Both' },
+  { phase:'p1m',  name:'Purchase wedding rings',                   owner:'Both' },
+  { phase:'pwk',  name:'Confirm all vendor arrival times',         owner:'Both' },
+  { phase:'pwk',  name:'Prepare vendor payment envelopes',         owner:'Both' },
+  { phase:'pwk',  name:'Delegate day-of responsibilities',         owner:'Both' },
+  { phase:'pwk',  name:'Attend rehearsal',                         owner:'Both' },
+  { phase:'pwk',  name:'Rehearsal dinner',                         owner:'Both' },
+  { phase:'pwk',  name:'Prepare emergency kit',                    owner:'Both' },
+  { phase:'pday', name:'Wake up and eat a good breakfast!',        owner:'Both' },
+  { phase:'pday', name:'Get hair and makeup done',                 owner:'Both' },
+  { phase:'pday', name:'First look / pre-ceremony photos',         owner:'Both' },
+  { phase:'pday', name:'Ceremony',                                 owner:'Both' },
+  { phase:'pday', name:'Cocktail hour and photos',                 owner:'Both' },
+  { phase:'pday', name:'Reception',                                owner:'Both' },
+  { phase:'pday', name:'Grand exit and off to the honeymoon!',    owner:'Both' },
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let state = buildDefaultState();
+
+// UI state (not persisted)
+const ui = {
+  expandedPhases: new Set(['p12m']),
+  expandedVendors: new Set(),
+  expandedBudgetCats: new Set(),
+  budgetView: 'categories',
+  vendorFilter: { category: 'all', status: 'all', search: '' },
+  vendorSort: { col: 'name', dir: 1 },
+  guestsView: 'list',
+  guestFilter: { rsvp: 'all', dietary: '', search: '' },
+};
+
+function buildDefaultState() {
+  return {
+    wedding: {
+      name1: 'Partner 1',
+      name2: 'Partner 2',
+      date: '',
+      location: '',
+      totalBudget: 0,
+      partnerMode: false,
+      setupComplete: false,
+    },
+    budget: {
+      categories: DEFAULT_BUDGET_CATEGORIES.map(c => ({
+        id: c.id,
+        name: c.name,
+        color: c.color,
+        planned: 0,
+        expenses: [],
+      })),
+      miscExpenses: [],
+    },
+    vendors: [],
+    guests: {
+      list: [],
+      rsvpDeadline: '',
+      tableCount: 10,
+      tableCapacity: 8,
+    },
+    timeline: {
+      tasks: DEFAULT_TASKS.map((t, i) => ({
+        id: 'task_' + i,
+        phase: t.phase,
+        name: t.name,
+        owner: t.owner,
+        dueDate: '',
+        status: 'not_started',
+        notes: '',
+      })),
+    },
+    decisions: {
+      formality:  { p1: null, p2: null, locked: false, requireBoth: true },
+      venueType:  { p1: null, p2: null, locked: false, requireBoth: true },
+      guestCount: { p1: null, p2: null, locked: false, requireBoth: true },
+      catering:   { p1: null, p2: null, locked: false, requireBoth: true },
+      music:      { p1: null, p2: null, locked: false, requireBoth: true },
+      colors:     { p1: null, p2: null, locked: false, requireBoth: true },
+      custom: [],
+    },
+  };
+}
+
+function buildSampleState() {
+  const s = buildDefaultState();
+  s.wedding = {
+    name1: 'Emma',
+    name2: 'James',
+    date: '2026-06-15',
+    location: 'Napa Valley, CA',
+    totalBudget: 50000,
+    partnerMode: true,
+    setupComplete: true,
+  };
+
+  // Budget categories with planned amounts
+  const planned = [12500, 15000, 6000, 4000, 3500, 2500, 1000, 1500];
+  s.budget.categories = DEFAULT_BUDGET_CATEGORIES.map((c, i) => ({
+    id: c.id,
+    name: c.name,
+    color: c.color,
+    planned: planned[i],
+    expenses: [],
+  }));
+
+  // Add some expenses so we have "spent" data
+  s.budget.categories[0].expenses = [
+    { id: 'e1', description: 'Venue deposit', amount: 5000, date: '2025-09-01', status: 'paid' },
+    { id: 'e2', description: 'Venue balance', amount: 7500, date: '2026-05-01', status: 'invoiced' },
+  ];
+  s.budget.categories[1].expenses = [
+    { id: 'e3', description: 'Catering deposit', amount: 4000, date: '2025-10-01', status: 'paid' },
+  ];
+  s.budget.categories[2].expenses = [
+    { id: 'e4', description: 'Photographer deposit', amount: 2500, date: '2025-09-15', status: 'paid' },
+    { id: 'e5', description: 'Photographer balance', amount: 3500, date: '2026-06-01', status: 'invoiced' },
+  ];
+  s.budget.categories[3].expenses = [
+    { id: 'e6', description: 'Florist deposit', amount: 1500, date: '2025-11-01', status: 'paid' },
+  ];
+  s.budget.categories[4].expenses = [
+    { id: 'e7', description: 'DJ deposit', amount: 800, date: '2025-10-15', status: 'paid' },
+  ];
+  s.budget.categories[5].expenses = [
+    { id: 'e8', description: 'Tent rental', amount: 2500, date: '2026-06-01', status: 'quoted' },
+  ];
+  s.budget.categories[6].expenses = [
+    { id: 'e9', description: 'Invitations', amount: 800, date: '2025-12-01', status: 'paid' },
+    { id: 'e10', description: 'Wedding favors', amount: 700, date: '2026-05-15', status: 'paid' },
+  ];
+
+  // Vendors
+  s.vendors = [
+    { id: 'v1', name: 'Vineyard Estate',       category: 'Venue',                     contact: 'Sarah Miller',   email: 'sarah@vineyard.com',    phone: '707-555-0101', quote: 12500, deposit: 5000, status: 'signed',   notes: 'Indoor/outdoor option', checklist: fullChecklist() },
+    { id: 'v2', name: 'Gourmet Catering Co.',  category: 'Catering & Bar',            contact: 'Marco Rossi',    email: 'marco@gourmet.com',     phone: '415-555-0192', quote: 15000, deposit: 4000, status: 'signed',   notes: 'Farm-to-table menu',   checklist: fullChecklist() },
+    { id: 'v3', name: 'Aperture Photography',  category: 'Photography & Videography', contact: 'Lisa Chen',      email: 'lisa@aperture.com',     phone: '510-555-0247', quote: 6000,  deposit: 2500, status: 'signed',   notes: '10-hour coverage',     checklist: partialChecklist() },
+    { id: 'v4', name: 'Bloom & Petal Florals', category: 'Flowers & Decorations',     contact: 'Grace Park',     email: 'grace@bloom.com',       phone: '415-555-0318', quote: 4000,  deposit: 1500, status: 'signed',   notes: 'Peonies and lavender', checklist: partialChecklist() },
+    { id: 'v5', name: 'DJ Maestro',            category: 'Music & Entertainment',     contact: 'Tony Williams',  email: 'tony@djmaestro.com',    phone: '628-555-0444', quote: 3500,  deposit: 800,  status: 'draft',    notes: 'Needs final playlist', checklist: emptyChecklist() },
+    { id: 'v6', name: 'Prestige Tent Rentals', category: 'Rentals & Equipment',       contact: 'Rental Team',    email: 'info@prestige.com',     phone: '707-555-0512', quote: 2500,  deposit: 0,    status: 'not_booked', notes: 'Waiting for quote',  checklist: emptyChecklist() },
+  ];
+
+  // Guests
+  const guestNames = [
+    ['Alice Thompson','alice@email.com','(415) 555-0021','yes'],
+    ['Bob Thompson','bob@email.com','(415) 555-0022','yes'],
+    ['Carol Davis','carol@email.com','(510) 555-0031','yes'],
+    ['Dan Davis','dan@email.com','(510) 555-0032','yes'],
+    ['Eva Martinez','eva@email.com','(628) 555-0041','yes'],
+    ['Frank Wilson','frank@email.com','(707) 555-0051','no'],
+    ['Grace Kim','grace@email.com','(415) 555-0061','yes'],
+    ['Henry Lee','henry@email.com','(510) 555-0071','pending'],
+    ['Iris Brown','iris@email.com','(628) 555-0081','pending'],
+    ['Jack Chen','jack@email.com','(707) 555-0091','yes'],
+  ];
+  const dietary = ['', '', 'vegetarian', '', 'gluten-free', '', '', 'vegetarian', '', ''];
+  s.guests.list = guestNames.map(([name, email, phone, rsvp], i) => ({
+    id: 'g' + i,
+    name, email, phone, rsvp,
+    plusOne: i < 4,
+    plusOneName: i < 4 ? name.split(' ')[0] + "'s partner" : '',
+    dietary: dietary[i],
+    table: rsvp === 'yes' ? 'Table ' + (Math.floor(i / 2) + 1) : '',
+    giftReceived: rsvp === 'yes' && i < 6,
+    giftDescription: '',
+    thankYouSent: i < 4,
+    notes: '',
+  }));
+  s.guests.rsvpDeadline = '2026-04-15';
+
+  // Sample decisions
+  s.decisions = {
+    formality:  { p1: 'Casual',   p2: 'Casual',   locked: true,  requireBoth: true },
+    venueType:  { p1: 'Outdoor',  p2: 'Outdoor',  locked: true,  requireBoth: true },
+    guestCount: { p1: '100–200',  p2: '50–100',   locked: false, requireBoth: true },
+    catering:   { p1: 'Plated',   p2: 'Plated',   locked: false, requireBoth: true },
+    music:      { p1: 'DJ',       p2: null,        locked: false, requireBoth: true },
+    colors:     { p1: 'Blush & Rose', p2: 'Blush & Rose', locked: true, requireBoth: true },
+    custom: [
+      { id: 'cd1', question: 'Honeymoon Destination',
+        options: [{label:'Italy',desc:'Rome, Florence, Amalfi Coast'},{label:'Bali',desc:'Tropical paradise'},{label:'Japan',desc:'Culture and food'}],
+        p1: 'Italy', p2: 'Italy', locked: false, requireBoth: true },
+    ],
+  };
+
+  // Timeline — mark some tasks complete
+  s.timeline.tasks = s.timeline.tasks.map((t, i) => ({
+    ...t,
+    status: i < 6 ? 'complete' : (i < 12 ? 'in_progress' : 'not_started'),
+    dueDate: i < 20 ? addDays(new Date(), (i - 10) * 14).toISOString().split('T')[0] : '',
+  }));
+
+  // Add an urgent task (due in 8 days)
+  s.timeline.tasks.push({
+    id: 'task_urgent1',
+    phase: 'p1m',
+    name: 'Finalize seating chart',
+    owner: 'Both',
+    dueDate: addDays(new Date(), 8).toISOString().split('T')[0],
+    status: 'not_started',
+    notes: '',
+  });
+  s.timeline.tasks.push({
+    id: 'task_urgent2',
+    phase: 'p1m',
+    name: 'Submit final headcount to caterer',
+    owner: 'Emma',
+    dueDate: addDays(new Date(), 22).toISOString().split('T')[0],
+    status: 'in_progress',
+    notes: 'Waiting on 12 RSVPs',
+  });
+
+  return s;
+}
+
+function fullChecklist() {
+  return { dateConfirmed:true, timeConfirmed:true, locationConfirmed:true, costFinal:true, whatsIncluded:true, cancellationPolicy:true, depositTerms:true, contractSigned:true };
+}
+function partialChecklist() {
+  return { dateConfirmed:true, timeConfirmed:true, locationConfirmed:false, costFinal:true, whatsIncluded:false, cancellationPolicy:false, depositTerms:true, contractSigned:false };
+}
+function emptyChecklist() {
+  return { dateConfirmed:false, timeConfirmed:false, locationConfirmed:false, costFinal:false, whatsIncluded:false, cancellationPolicy:false, depositTerms:false, contractSigned:false };
+}
+
+// ─────────────────────────────────────────────
+// STORAGE
+// ─────────────────────────────────────────────
+let saveTimer = null;
+
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch(e) {
+      toast('Storage full — export a backup!', 'warn');
+    }
+  }, 500);
+}
+
+function saveImmediate() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      // Deep merge: keep parsed data, fill any missing keys from defaults
+      state = deepMerge(buildDefaultState(), parsed);
+      migrateState();
+    }
+  } catch(e) {
+    console.warn('Failed to load state:', e);
+  }
+}
+
+function deepMerge(target, source) {
+  const out = Object.assign({}, target);
+  for (const key of Object.keys(source)) {
+    if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+      out[key] = deepMerge(target[key] || {}, source[key]);
+    } else {
+      out[key] = source[key];
+    }
+  }
+  return out;
+}
+
+function migrateState() {
+  // Convert legacy CSS class color names to hex colors
+  const cssToHex = {
+    'cat-venue': '#8B6FA8', 'cat-catering': '#D4756A',
+    'cat-photography': '#4A7FC1', 'cat-flowers': '#5BAD8A',
+    'cat-music': '#E5873A', 'cat-rentals': '#9DB0CC',
+    'cat-other': '#B8B0C8',
+  };
+  (state.budget.categories || []).forEach(cat => {
+    if (cat.color && cat.color.startsWith('cat-')) {
+      cat.color = cssToHex[cat.color] || '#9DB0CC';
+    }
+  });
+}
+
+// ─────────────────────────────────────────────
+// UTILITIES
+// ─────────────────────────────────────────────
+function esc(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmt$(n) {
+  if (n == null || n === '') return '$0';
+  return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 0 });
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d + 'T12:00:00');
+  return dt.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+}
+
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const now = new Date(); now.setHours(0,0,0,0);
+  const target = new Date(dateStr + 'T00:00:00');
+  return Math.round((target - now) / 86400000);
+}
+
+function addDays(date, days) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + days);
+  return d;
+}
+
+function uid() {
+  return Math.random().toString(36).slice(2, 10);
+}
+
+let toastTimer = null;
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, 3000);
+}
+
+// ─────────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────────
+let currentTab = 'dashboard';
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'panel-' + tab);
+  });
+  renderCurrentTab();
+}
+
+function renderCurrentTab() {
+  switch(currentTab) {
+    case 'dashboard':  renderDashboard(); break;
+    case 'decisions':  renderDecisions(); break;
+    case 'timeline':   renderTimeline(); break;
+    case 'budget':     renderBudget(); break;
+    case 'vendors':    renderVendors(); break;
+    case 'guests':     renderGuests(); break;
+    case 'printables': renderPrintables(); break;
+  }
+}
+
+function renderPlaceholder(tab, icon, title, desc) {
+  document.getElementById('panel-' + tab).innerHTML = `
+    <div class="placeholder-tab">
+      <div class="ph-icon">${icon}</div>
+      <h2>${title}</h2>
+      <p>${esc(desc)}</p>
+      <span class="coming-soon">PHASE 2</span>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────
+// CALCULATIONS
+// ─────────────────────────────────────────────
+function calcBudget() {
+  const cats = state.budget.categories;
+  let totalPlanned = 0, totalSpent = 0, totalAllocated = 0;
+
+  cats.forEach(c => {
+    totalPlanned += c.planned || 0;
+    const catSpent = calcCatSpent(c);
+    totalSpent += catSpent;
+  });
+
+  // "allocated" = sum of vendor quotes (could also mean planned)
+  state.vendors.forEach(v => {
+    if (v.status === 'signed' || v.status === 'draft') {
+      totalAllocated += v.quote || 0;
+    }
+  });
+
+  return {
+    total: state.wedding.totalBudget || 0,
+    planned: totalPlanned,
+    allocated: totalAllocated,
+    spent: totalSpent,
+    remaining: (state.wedding.totalBudget || 0) - totalSpent,
+    pct: state.wedding.totalBudget ? Math.round(totalSpent / state.wedding.totalBudget * 100) : 0,
+  };
+}
+
+function calcGuests() {
+  const list = state.guests.list || [];
+  const yes     = list.filter(g => g.rsvp === 'yes').length;
+  const no      = list.filter(g => g.rsvp === 'no').length;
+  const pending = list.filter(g => g.rsvp === 'pending').length;
+  return { total: list.length, yes, no, pending };
+}
+
+function calcVendors() {
+  const vv = state.vendors || [];
+  return {
+    signed:    vv.filter(v => v.status === 'signed').length,
+    draft:     vv.filter(v => v.status === 'draft').length,
+    not_booked:vv.filter(v => v.status === 'not_booked').length,
+    total:     vv.length,
+  };
+}
+
+function calcTimeline() {
+  const tasks = state.timeline.tasks || [];
+  return PHASES.map(ph => {
+    const phaseTasks = tasks.filter(t => t.phase === ph.id);
+    const done = phaseTasks.filter(t => t.status === 'complete').length;
+    return {
+      id: ph.id,
+      label: ph.label,
+      total: phaseTasks.length,
+      done,
+      pct: phaseTasks.length ? Math.round(done / phaseTasks.length * 100) : 0,
+    };
+  });
+}
+
+function calcUrgent() {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const cutoff = addDays(now, 30);
+  return (state.timeline.tasks || [])
+    .filter(t => {
+      if (!t.dueDate) return false;
+      if (t.status === 'complete') return false;
+      const d = new Date(t.dueDate + 'T00:00:00');
+      return d <= cutoff;
+    })
+    .map(t => {
+      const days = daysUntil(t.dueDate);
+      return { ...t, days };
+    })
+    .sort((a, b) => a.days - b.days);
+}
+
+// ─────────────────────────────────────────────
+// DASHBOARD RENDER
+// ─────────────────────────────────────────────
+function renderDashboard() {
+  const budget    = calcBudget();
+  const guests    = calcGuests();
+  const vendors   = calcVendors();
+  const phases    = calcTimeline();
+  const urgent    = calcUrgent();
+  const days      = daysUntil(state.wedding.date);
+  const w         = state.wedding;
+
+  const totalPhaseTasks = phases.reduce((s, p) => s + p.total, 0);
+  const totalPhaseDone  = phases.reduce((s, p) => s + p.done, 0);
+  const overallPct      = totalPhaseTasks ? Math.round(totalPhaseDone / totalPhaseTasks * 100) : 0;
+
+  const budgetColor = budget.pct >= 95 ? 'red' : budget.pct >= 80 ? 'yellow' : 'green';
+
+  const panel = document.getElementById('panel-dashboard');
+  panel.innerHTML = `
+    ${w.totalBudget === 0 ? `<div class="warning-banner">⚠️ <span>Your data is stored locally in this browser. <strong>Export a backup regularly</strong> — clearing browser data will erase everything.</span></div>` : ''}
+
+    <!-- Row 1: 4 stat cards -->
+    <div class="dash-grid-top section-gap">
+
+      <!-- Wedding at a glance -->
+      <div class="card">
+        <div class="card-title">Wedding at a Glance</div>
+        <div style="margin-bottom:16px;">
+          <div class="days-remaining">${days !== null ? Math.max(0, days) : '—'}</div>
+          <div class="days-label">days until ${w.date ? fmtDate(w.date) : 'your wedding'}</div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          ${glanceStat('Invited', guests.total || '—')}
+          ${glanceStat('Confirmed', guests.yes || '—')}
+          ${glanceStat('Vendors', vendors.total || '—')}
+          ${glanceStat('Booked', vendors.signed || '—')}
+        </div>
+        ${w.location ? `<div style="margin-top:12px; font-size:12px; color:var(--muted);">📍 ${esc(w.location)}</div>` : ''}
+      </div>
+
+      <!-- Budget health -->
+      <div class="card">
+        <div class="card-title">Budget Health</div>
+        <div class="budget-row">
+          <span class="budget-row-label">Total Budget</span>
+          <span class="budget-row-value">${fmt$(budget.total)}</span>
+        </div>
+        <div class="budget-row">
+          <span class="budget-row-label">Spent</span>
+          <span class="budget-row-value" style="color:var(--text)">${fmt$(budget.spent)}</span>
+        </div>
+        <div class="budget-row">
+          <span class="budget-row-label">Remaining</span>
+          <span class="budget-row-value" style="color:${budget.remaining >= 0 ? 'var(--success)' : 'var(--danger)'}">${fmt$(budget.remaining)}</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>${budget.pct}% used</span>
+            <span>${fmt$(budget.spent)} of ${fmt$(budget.total)}</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill ${budgetColor}" style="width:${Math.min(budget.pct, 100)}%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline progress -->
+      <div class="card">
+        <div class="card-title">Timeline Progress</div>
+        <div style="margin-bottom:12px; display:flex; align-items:baseline; gap:6px;">
+          <span style="font-size:28px; font-weight:700; color:var(--primary)">${overallPct}%</span>
+          <span style="font-size:12px; color:var(--muted)">overall complete</span>
+        </div>
+        ${phases.map(p => `
+          <div class="phase-row">
+            <span class="phase-name">${esc(p.label)}</span>
+            <div class="phase-bar-wrap">
+              <div class="phase-bar-fill" style="width:${p.pct}%"></div>
+            </div>
+            <span class="phase-pct">${p.pct}%</span>
+          </div>`).join('')}
+      </div>
+
+      <!-- Vendor status -->
+      <div class="card">
+        <div class="card-title">Vendor Status</div>
+        <div class="vendor-status-grid">
+          <div class="vendor-badge signed">
+            <div class="vendor-badge-count">${vendors.signed}</div>
+            <div class="vendor-badge-label">Signed</div>
+          </div>
+          <div class="vendor-badge draft">
+            <div class="vendor-badge-count">${vendors.draft}</div>
+            <div class="vendor-badge-label">Draft</div>
+          </div>
+          <div class="vendor-badge unbooked">
+            <div class="vendor-badge-count">${vendors.not_booked}</div>
+            <div class="vendor-badge-label">Unbooked</div>
+          </div>
+        </div>
+        ${vendors.total === 0 ? `<div class="empty-state" style="padding:16px 0; font-size:12px;">No vendors yet — add them in the Vendors tab.</div>` : ''}
+        ${vendors.total > 0 ? `
+          <div style="margin-top:16px; font-size:12px; color:var(--muted);">
+            ${(state.vendors || []).slice(0, 4).map(v => `
+              <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--border);">
+                <span>${esc(v.name)}</span>
+                <span class="pill ${v.status === 'signed' ? 'pill-green' : v.status === 'draft' ? 'pill-yellow' : 'pill-gray'}" style="font-size:10px;">${esc(v.status === 'not_booked' ? 'Unbooked' : v.status)}</span>
+              </div>`).join('')}
+            ${vendors.total > 4 ? `<div style="padding-top:6px; color:var(--muted);">+${vendors.total - 4} more</div>` : ''}
+          </div>` : ''}
+      </div>
+    </div>
+
+    <!-- Row 2: Urgent tasks + RSVP summary -->
+    <div class="dash-grid-mid section-gap">
+
+      <!-- Urgent next steps -->
+      <div class="card">
+        <div class="card-title">Urgent Next Steps <span style="font-weight:400; text-transform:none; font-size:11px; color:var(--muted);">(next 30 days)</span></div>
+        ${urgent.length === 0 ? `
+          <div class="empty-state">
+            <div class="empty-icon">🎉</div>
+            <p>No deadlines in the next 30 days. You\'re on track!</p>
+          </div>` :
+          urgent.map(t => {
+            const color = t.days <= 7 ? 'red' : 'yellow';
+            const label = t.days < 0 ? 'Overdue' : t.days === 0 ? 'Today' : t.days === 1 ? 'Tomorrow' : `${t.days}d`;
+            return `
+            <div class="urgent-item">
+              <div class="urgent-dot ${color}"></div>
+              <div class="urgent-info">
+                <div class="urgent-name">${esc(t.name)}</div>
+                <div class="urgent-meta">${esc(t.owner)} · ${esc(t.phase ? PHASES.find(p=>p.id===t.phase)?.label || '' : '')}</div>
+              </div>
+              <div class="urgent-date ${color}">${label}</div>
+            </div>`;
+          }).join('')
+        }
+      </div>
+
+      <!-- Guest RSVP summary -->
+      <div class="card">
+        <div class="card-title">Guest Summary</div>
+        ${guests.total === 0
+          ? `<div class="empty-state"><div class="empty-icon">👥</div><p>No guests yet — add them in the Guests tab.</p></div>`
+          : `
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px;">
+            ${rsvpStat(guests.yes, 'Attending', 'var(--success)')}
+            ${rsvpStat(guests.no, 'Declined', 'var(--danger)')}
+            ${rsvpStat(guests.pending, 'Pending', 'var(--warn)')}
+          </div>
+          <div class="progress-bar-bg" style="height:10px; margin-bottom:8px;">
+            <div class="progress-bar-fill green" style="width:${guests.total ? Math.round(guests.yes/guests.total*100) : 0}%"></div>
+          </div>
+          <div style="font-size:12px; color:var(--muted);">${guests.total ? Math.round(guests.yes/guests.total*100) : 0}% confirmed · ${guests.pending} awaiting response</div>
+          ${state.guests.rsvpDeadline ? `<div style="margin-top:10px; font-size:12px; color:var(--muted);">RSVP deadline: <strong>${fmtDate(state.guests.rsvpDeadline)}</strong> (${Math.max(0, daysUntil(state.guests.rsvpDeadline))} days)</div>` : ''}
+        `}
+      </div>
+    </div>
+
+    <!-- Row 3: Budget by category + Storage warning -->
+    <div class="dash-grid-bot section-gap">
+
+      <!-- Budget by category -->
+      <div class="card">
+        <div class="card-title">Budget by Category</div>
+        ${budget.total === 0
+          ? `<div class="empty-state"><div class="empty-icon">💰</div><p>Set your budget in the Budget tab to see category breakdown.</p></div>`
+          : state.budget.categories.map(cat => {
+              const catSpent  = calcCatSpent(cat);
+              const catTarget = cat.planned || Math.round(budget.total * cat.benchmark / 100);
+              const catPct    = catTarget > 0 ? Math.min(100, Math.round(catSpent / catTarget * 100)) : 0;
+              return `
+              <div class="budget-cat-row">
+                <div class="budget-cat-label">${esc(cat.name)}</div>
+                <div class="budget-cat-bar-wrap">
+                  <div class="budget-cat-bar-fill ${cat.color}" style="width:${catPct}%"></div>
+                </div>
+                <div class="budget-cat-amounts">${fmt$(catSpent)} <span style="color:var(--border)">/ ${fmt$(catTarget)}</span></div>
+              </div>`;
+            }).join('')
+        }
+      </div>
+
+      <!-- Quick stats -->
+      <div style="display:flex; flex-direction:column; gap:var(--gap);">
+        <div class="card">
+          <div class="card-title">RSVP Deadline</div>
+          ${state.guests.rsvpDeadline ? `
+            <div style="font-size:24px; font-weight:700; color:var(--text);">${fmtDate(state.guests.rsvpDeadline)}</div>
+            <div style="font-size:13px; color:var(--muted); margin-top:4px;">${Math.max(0, daysUntil(state.guests.rsvpDeadline))} days away</div>
+          ` : `<div style="font-size:13px; color:var(--muted);">Not set — add in Guests tab.</div>`}
+        </div>
+        <div class="card">
+          <div class="card-title">Data Storage</div>
+          <div style="font-size:13px; color:var(--muted); line-height:1.7;">
+            ⚡ All data is local to this browser.<br>
+            📦 <strong>Back up regularly</strong> using Printables → Export JSON.
+          </div>
+          <button class="btn btn-ghost btn-sm" style="margin-top:12px; width:100%;" onclick="quickExport()">💾 Quick Backup</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function glanceStat(label, value) {
+  return `<div><div style="font-size:11px; color:var(--muted); font-weight:500;">${label}</div><div style="font-size:22px; font-weight:700;">${value}</div></div>`;
+}
+
+function rsvpStat(n, label, color) {
+  return `<div style="text-align:center; padding:12px; background:var(--bg); border-radius:8px;">
+    <div style="font-size:28px; font-weight:700; color:${color};">${n}</div>
+    <div style="font-size:11px; color:var(--muted); font-weight:500;">${label}</div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+// SHARED HELPERS
+// ─────────────────────────────────────────────
+function calcCatSpent(cat) {
+  return (cat.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+}
+
+function calcCatAllocated(catName) {
+  return (state.vendors || [])
+    .filter(v => v.category === catName && (v.status === 'signed' || v.status === 'draft'))
+    .reduce((s, v) => s + (Number(v.quote) || 0), 0);
+}
+
+function daysUntilLabel(dateStr) {
+  const d = daysUntil(dateStr);
+  if (d === null) return '';
+  if (d < 0)  return `${Math.abs(d)}d overdue`;
+  if (d === 0) return 'Today';
+  if (d === 1) return 'Tomorrow';
+  if (d <= 30) return `${d}d away`;
+  return '';
+}
+
+function daysUntilColor(dateStr) {
+  const d = daysUntil(dateStr);
+  if (d === null) return '';
+  if (d < 0)   return 'var(--danger)';
+  if (d <= 7)  return 'var(--danger)';
+  if (d <= 30) return 'var(--warn)';
+  return '';
+}
+
+// ─────────────────────────────────────────────
+// APP MODAL
+// ─────────────────────────────────────────────
+function openAppModal(html) {
+  document.getElementById('app-modal-content').innerHTML = html;
+  document.getElementById('app-modal-overlay').classList.remove('hidden');
+}
+function closeAppModal() {
+  document.getElementById('app-modal-overlay').classList.add('hidden');
+  document.getElementById('app-modal-content').innerHTML = '';
+}
+
+// ─────────────────────────────────────────────
+// TIMELINE TAB
+// ─────────────────────────────────────────────
+function renderTimeline() {
+  const panel = document.getElementById('panel-timeline');
+  const phases = calcTimeline();
+  const totalDone  = phases.reduce((s, p) => s + p.done, 0);
+  const totalTasks = phases.reduce((s, p) => s + p.total, 0);
+
+  panel.innerHTML = `
+    <div class="tab-header">
+      <div>
+        <div class="section-title">Timeline &amp; Checklist</div>
+        <div class="section-sub">${totalDone} of ${totalTasks} tasks complete</div>
+      </div>
+      <div class="tab-header-actions">
+        <button class="btn btn-ghost btn-sm" onclick="printTimeline()">🖨️ Print</button>
+        <button class="btn btn-primary btn-sm" onclick="showTaskModal('','')">+ Add Task</button>
+      </div>
+    </div>
+    ${phases.map(ph => renderPhaseAccordion(ph)).join('')}`;
+}
+
+function renderPhaseAccordion(ph) {
+  const isOpen = ui.expandedPhases.has(ph.id);
+  const tasks  = (state.timeline.tasks || []).filter(t => t.phase === ph.id);
+  const pctCol = ph.pct >= 100 ? 'var(--success)' : ph.pct >= 50 ? 'var(--primary)' : 'var(--muted)';
+  const bgFill = ph.pct >= 100 ? 'var(--success)' : 'var(--primary)';
+
+  return `
+  <div class="phase-accordion ${isOpen ? 'open' : ''}" id="phase-${ph.id}">
+    <div class="phase-accordion-header" onclick="togglePhase('${ph.id}')">
+      <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">
+        <span style="font-weight:600;font-size:14px;min-width:100px;">${esc(ph.label)}</span>
+        <span style="font-size:12px;color:var(--muted);white-space:nowrap;">${ph.done}/${ph.total}</span>
+        <div style="flex:1;max-width:160px;background:var(--border);border-radius:4px;height:6px;overflow:hidden;">
+          <div style="width:${ph.pct}%;height:100%;background:${bgFill};border-radius:4px;transition:width .3s;"></div>
+        </div>
+        <span style="font-size:12px;font-weight:700;color:${pctCol};min-width:32px;">${ph.pct}%</span>
+      </div>
+      <span class="acc-arrow">▼</span>
+    </div>
+    ${isOpen ? `<div class="phase-accordion-body">
+      ${tasks.length === 0
+        ? `<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px;">No tasks yet.
+            <button class="btn btn-ghost btn-sm" onclick="showTaskModal('','${ph.id}')">+ Add one</button></div>`
+        : tasks.map(t => renderTaskRow(t)).join('')}
+      <div style="padding:10px 0;text-align:right;border-top:1px solid var(--border);">
+        <button class="btn btn-ghost btn-sm" onclick="showTaskModal('','${ph.id}')">+ Add to ${esc(ph.label)}</button>
+      </div>
+    </div>` : ''}
+  </div>`;
+}
+
+function renderTaskRow(t) {
+  const done = t.status === 'complete';
+  const sColor = { complete:'pill-green', in_progress:'pill-blue', not_started:'pill-gray', blocked:'pill-red', waiting:'pill-yellow' };
+  const sLabel = { complete:'Done', in_progress:'In Progress', not_started:'Not Started', blocked:'Blocked', waiting:'Waiting' };
+  const dueCol  = t.dueDate && !done ? daysUntilColor(t.dueDate) : '';
+  const dueLabel = t.dueDate ? daysUntilLabel(t.dueDate) : '';
+
+  return `
+  <div class="task-row ${done ? 'task-complete' : ''}">
+    <input type="checkbox" class="task-checkbox" ${done ? 'checked' : ''}
+      onchange="toggleTaskComplete('${t.id}', this.checked)">
+    <div class="task-main">
+      <div class="task-name">${esc(t.name)}</div>
+      ${t.dueDate || t.notes ? `<div class="task-meta">
+        ${t.dueDate ? `<span style="color:${dueCol||'var(--muted)'};">📅 ${fmtDate(t.dueDate)}${dueLabel?' · '+dueLabel:''}</span>` : ''}
+        ${t.notes   ? `<span style="margin-left:${t.dueDate?'8px':'0'};color:var(--muted);">${t.dueDate?'· ':''}${esc(t.notes.slice(0,60))}${t.notes.length>60?'…':''}</span>` : ''}
+      </div>` : ''}
+    </div>
+    <span class="pill pill-gray" style="font-size:10px;flex-shrink:0;">${esc(t.owner)}</span>
+    <span class="pill ${sColor[t.status]||'pill-gray'}" style="font-size:10px;flex-shrink:0;">${sLabel[t.status]||t.status}</span>
+    <div class="task-actions">
+      <button class="btn btn-ghost btn-sm" onclick="showTaskModal('${t.id}','')">Edit</button>
+      <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="deleteTask('${t.id}')">✕</button>
+    </div>
+  </div>`;
+}
+
+function togglePhase(id) {
+  if (ui.expandedPhases.has(id)) ui.expandedPhases.delete(id);
+  else ui.expandedPhases.add(id);
+  renderTimeline();
+}
+
+function toggleTaskComplete(id, checked) {
+  const task = state.timeline.tasks.find(t => t.id === id);
+  if (task) { task.status = checked ? 'complete' : 'not_started'; save(); }
+  renderTimeline();
+}
+
+function showTaskModal(id, defaultPhase) {
+  const task = id ? state.timeline.tasks.find(t => t.id === id) : null;
+  const phaseOpts = PHASES.map(p =>
+    `<option value="${p.id}" ${(task?.phase||defaultPhase)===p.id?'selected':''}>${esc(p.label)}</option>`).join('');
+  const ownerOpts = ['Both','Partner 1','Partner 2','Mom','Dad','Other'].map(o =>
+    `<option value="${esc(o)}" ${(task?.owner||'Both')===o?'selected':''}>${esc(o)}</option>`).join('');
+  const statusOpts = [
+    ['not_started','Not Started'],['in_progress','In Progress'],['complete','Complete'],
+    ['blocked','Blocked'],['waiting','Waiting']
+  ].map(([v,l]) => `<option value="${v}" ${(task?.status||'not_started')===v?'selected':''}>${l}</option>`).join('');
+
+  openAppModal(`
+    <div class="modal-header">
+      <div class="modal-title">${task ? 'Edit Task' : 'Add Task'}</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Task Name *</label>
+      <input class="form-input" id="tm-name" value="${esc(task?.name||'')}" placeholder="e.g. Book the venue">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Phase</label>
+        <select class="form-input" id="tm-phase">${phaseOpts}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Owner</label>
+        <select class="form-input" id="tm-owner">${ownerOpts}</select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Due Date</label>
+        <input class="form-input" id="tm-due" type="date" value="${esc(task?.dueDate||'')}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-input" id="tm-status">${statusOpts}</select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <input class="form-input" id="tm-notes" value="${esc(task?.notes||'')}" placeholder="Optional notes">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAppModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask('${id||''}')">
+        ${task ? 'Save Changes' : 'Add Task'}
+      </button>
+    </div>`);
+}
+
+function saveTask(id) {
+  const name = document.getElementById('tm-name').value.trim();
+  if (!name) { alert('Task name is required.'); return; }
+  const data = {
+    name,
+    phase:   document.getElementById('tm-phase').value,
+    owner:   document.getElementById('tm-owner').value,
+    dueDate: document.getElementById('tm-due').value,
+    status:  document.getElementById('tm-status').value,
+    notes:   document.getElementById('tm-notes').value.trim(),
+  };
+  if (id) {
+    const t = state.timeline.tasks.find(t => t.id === id);
+    if (t) Object.assign(t, data);
+  } else {
+    state.timeline.tasks.push({ id: 'task_' + uid(), ...data });
+  }
+  save(); closeAppModal(); renderTimeline();
+  toast(id ? 'Task updated!' : 'Task added!', 'success');
+}
+
+function deleteTask(id) {
+  if (!confirm('Delete this task?')) return;
+  state.timeline.tasks = state.timeline.tasks.filter(t => t.id !== id);
+  save(); renderTimeline();
+  toast('Task deleted.', '');
+}
+
+function printTimeline() {
+  const phases = calcTimeline();
+  const rows = PHASES.map(ph => {
+    const tasks = (state.timeline.tasks || []).filter(t => t.phase === ph.id);
+    if (!tasks.length) return '';
+    const sLabel = { complete:'✓', in_progress:'→', not_started:'○', blocked:'✗', waiting:'⏳' };
+    return `<div style="margin-bottom:24px;">
+      <h3 style="font-size:14px;font-weight:700;border-bottom:2px solid #333;padding-bottom:6px;margin-bottom:10px;">${ph.label}</h3>
+      ${tasks.map(t => `<div style="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #eee;font-size:13px;">
+        <span style="min-width:20px;">${sLabel[t.status]||'○'}</span>
+        <span style="flex:1;">${esc(t.name)}</span>
+        <span style="color:#666;">${esc(t.owner)}</span>
+        <span style="color:#666;min-width:90px;text-align:right;">${t.dueDate?fmtDate(t.dueDate):''}</span>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+
+  const w = window.open('', '_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>Wedding Timeline</title>
+    <style>body{font-family:sans-serif;padding:32px;max-width:800px;margin:0 auto;}
+    h1{font-size:20px;margin-bottom:4px;}p{color:#666;font-size:13px;margin-bottom:24px;}</style>
+    </head><body>
+    <h1>Wedding Timeline — ${esc(state.wedding.name1)} &amp; ${esc(state.wedding.name2)}</h1>
+    <p>${state.wedding.date ? fmtDate(state.wedding.date) : ''} · Printed ${new Date().toLocaleDateString()}</p>
+    ${rows}</body></html>`);
+  w.document.close(); w.print();
+}
+
+// ─────────────────────────────────────────────
+// BUDGET TAB
+// ─────────────────────────────────────────────
+function renderBudget() {
+  const panel = document.getElementById('panel-budget');
+  const total = state.wedding.totalBudget || 0;
+
+  const cats = state.budget.categories.map(cat => {
+    const spent     = calcCatSpent(cat);
+    const allocated = calcCatAllocated(cat.name);
+    const planned   = cat.planned || 0;
+    const remaining = planned - spent;
+    const pct       = planned > 0 ? Math.round(spent / planned * 100) : 0;
+    return { ...cat, spent, allocated, remaining, pct };
+  });
+
+  const totSpent   = cats.reduce((s, c) => s + c.spent, 0);
+  const totPlanned = cats.reduce((s, c) => s + c.planned, 0);
+  const totRemaining = total - totSpent;
+  const totPct     = total > 0 ? Math.round(totSpent / total * 100) : 0;
+  const pctBarCls  = totPct >= 100 ? 'red' : totPct >= 80 ? 'yellow' : 'green';
+
+  const statusLabel = totPct >= 100
+    ? { icon: '🚨', text: 'Over budget', color: 'var(--danger)' }
+    : totPct >= 80
+    ? { icon: '⚡', text: 'Watch spending', color: 'var(--warn)' }
+    : { icon: '✓', text: 'On track', color: 'var(--success)' };
+
+  // Payment schedule: all expenses sorted by date
+  const allPayments = [];
+  state.budget.categories.forEach(cat => {
+    (cat.expenses || []).forEach(e => {
+      if (e.date) allPayments.push({ ...e, catName: cat.name });
+    });
+  });
+  allPayments.sort((a, b) => a.date.localeCompare(b.date));
+
+  panel.innerHTML = `
+    <div class="tab-header">
+      <div>
+        <div class="section-title">Budget &amp; Expenses</div>
+        <div class="section-sub">Track spending across ${cats.length} categories</div>
+      </div>
+      <div class="tab-header-actions">
+        <div class="view-toggle">
+          <button class="${ui.budgetView==='categories'?'active':''}" onclick="setBudgetView('categories')">Categories</button>
+          <button class="${ui.budgetView==='payments'?'active':''}" onclick="setBudgetView('payments')">Payments</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="exportBudgetCSV()">⬇ CSV</button>
+      </div>
+    </div>
+
+    <div class="card section-gap">
+      <div class="budget-overview-grid">
+        <div>
+          <div class="card-title" style="margin-bottom:10px;">Total Budget</div>
+          <div style="display:flex;align-items:center;gap:4px;margin-bottom:16px;">
+            <span style="font-size:22px;font-weight:300;color:var(--muted);">$</span>
+            <input type="number" class="form-input" id="total-budget-input"
+              style="max-width:180px;font-size:26px;font-weight:800;padding:2px 6px;border:none;border-bottom:2px solid var(--border);border-radius:0;background:transparent;"
+              value="${total||''}" placeholder="50000"
+              onchange="updateTotalBudget(this.value)">
+          </div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">Spent</div>
+              <div style="font-size:22px;font-weight:700;color:${totPct>=100?'var(--danger)':totPct>=80?'var(--warn)':'var(--text)'};">
+                ${fmt$(totSpent)}
+              </div>
+              <div style="font-size:11px;color:var(--muted);">${totPct}% of total</div>
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">Remaining</div>
+              <div style="font-size:22px;font-weight:700;color:${totRemaining>=0?'var(--success)':'var(--danger)'};">
+                ${fmt$(totRemaining)}
+              </div>
+              <div style="font-size:11px;color:var(--muted);">${100-totPct}% left</div>
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">Planned</div>
+              <div style="font-size:22px;font-weight:700;color:var(--text);">${fmt$(totPlanned)}</div>
+              <div style="font-size:11px;color:var(--muted);">across categories</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-size:12px;font-weight:600;color:var(--muted);">${totPct}% used</span>
+              <span style="font-size:12px;font-weight:700;color:${statusLabel.color};">${statusLabel.icon} ${statusLabel.text}</span>
+            </div>
+            <div class="progress-bar-bg" style="height:12px;">
+              <div class="progress-bar-fill ${pctBarCls}" style="width:${Math.min(totPct,100)}%;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px;">
+              <span>${fmt$(totSpent)} spent</span>
+              <span>${fmt$(total)} total</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            ${cats.slice(0,6).map(c => `
+              <div title="${esc(c.name)}: ${fmt$(c.spent)} of ${fmt$(c.planned)}"
+                style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+                <div style="width:28px;height:28px;border-radius:6px;background:${c.color||'#9DB0CC'};opacity:${c.spent>0?1:0.3};"></div>
+                <div style="font-size:9px;color:var(--muted);max-width:36px;text-align:center;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name.split(' ')[0])}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    ${ui.budgetView==='categories' ? renderBudgetCategories(cats) : renderPaymentSchedule(allPayments)}`;
+}
+
+function catStatusInfo(pct, spent, planned) {
+  if (pct >= 100) return { label: '⚠ Over budget', cls: 'pill-red' };
+  if (pct >= 80)  return { label: '⚡ Getting close', cls: 'pill-yellow' };
+  if (planned === 0) return { label: '— Not set', cls: 'pill-gray' };
+  if (spent === 0)   return { label: '○ Not started', cls: 'pill-gray' };
+  return { label: '✓ On track', cls: 'pill-green' };
+}
+
+function renderBudgetCategories(cats) {
+  if (cats.length === 0) {
+    return `<div class="card"><div class="empty-state">
+      <div class="empty-icon">💰</div>
+      <p>No categories yet. Add one to start tracking your budget.</p>
+      <button class="btn btn-primary" onclick="showAddCategoryModal()">Add Category</button>
+    </div></div>`;
+  }
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">
+        ${cats.length} Categories
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="showAddCategoryModal()">+ Category</button>
+        <button class="btn btn-primary btn-sm" onclick="showExpenseModal('','')">+ Expense</button>
+      </div>
+    </div>
+    <div class="budget-cat-grid">
+      ${cats.map(cat => renderBudgetCatCard(cat)).join('')}
+    </div>`;
+}
+
+function renderBudgetCatCard(cat) {
+  const { pct, spent, planned, remaining } = cat;
+  const status   = catStatusInfo(pct, spent, planned);
+  const barColor = pct >= 100 ? 'var(--danger)' : pct >= 80 ? 'var(--warn)' : (cat.color || 'var(--primary)');
+  const remColor = remaining >= 0 ? 'var(--success)' : 'var(--danger)';
+  const spentColor = pct >= 100 ? 'var(--danger)' : pct >= 80 ? 'var(--warn)' : 'var(--text)';
+
+  return `
+    <div class="budget-cat-card">
+      <div class="budget-cat-card-top">
+        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">
+          <div style="width:12px;height:12px;border-radius:3px;flex-shrink:0;background:${cat.color||'#9DB0CC'};"></div>
+          <span class="budget-cat-card-name">${esc(cat.name)}</span>
+        </div>
+        <span class="pill ${status.cls}" style="font-size:10px;white-space:nowrap;flex-shrink:0;">${status.label}</span>
+      </div>
+      <div class="budget-cat-card-nums">
+        <div class="budget-cat-stat">
+          <span class="budget-cat-stat-label">Budget</span>
+          <span class="budget-cat-stat-value">${fmt$(planned)}</span>
+        </div>
+        <div class="budget-cat-stat">
+          <span class="budget-cat-stat-label">Spent</span>
+          <span class="budget-cat-stat-value" style="color:${spentColor};">${fmt$(spent)}</span>
+        </div>
+        <div class="budget-cat-stat">
+          <span class="budget-cat-stat-label">Left</span>
+          <span class="budget-cat-stat-value" style="color:${remColor};">${fmt$(remaining)}</span>
+        </div>
+      </div>
+      <div class="budget-mini-bar-wrap" style="margin-bottom:4px;">
+        <div class="budget-mini-bar-fill" style="width:${Math.min(pct,100)}%;background:${barColor};"></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:12px;">${pct}% used · ${(cat.expenses||[]).length} expense${(cat.expenses||[]).length!==1?'s':''}</div>
+      <div class="budget-cat-card-actions">
+        <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="showCategoryDetailModal('${cat.id}')">View details</button>
+        <button class="btn btn-ghost btn-sm" onclick="showEditCategoryModal('${cat.id}')">✎</button>
+        <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="deleteBudgetCategory('${cat.id}')">✕</button>
+      </div>
+    </div>`;
+}
+
+function renderPaymentSchedule(payments) {
+  const now      = new Date(); now.setHours(0,0,0,0);
+  const todayMs  = now.getTime();
+  const weekMs   = todayMs + 7  * 86400000;
+  const monthMs  = todayMs + 30 * 86400000;
+
+  const ms = e => new Date(e.date + 'T00:00:00').getTime();
+  const overdue   = payments.filter(e => e.status !== 'paid' && ms(e) < todayMs);
+  const todayDue  = payments.filter(e => ms(e) === todayMs);
+  const thisWeek  = payments.filter(e => ms(e) > todayMs && ms(e) <= weekMs);
+  const thisMonth = payments.filter(e => ms(e) > weekMs  && ms(e) <= monthMs);
+  const later     = payments.filter(e => ms(e) > monthMs);
+
+  function payRow(e) {
+    const cat    = state.budget.categories.find(c => c.name === e.catName);
+    const dot    = cat ? cat.color : '#9DB0CC';
+    const sCls   = {paid:'pill-green',invoiced:'pill-blue',quoted:'pill-yellow'}[e.status]||'pill-gray';
+    return `<div class="pay-item">
+      <div style="width:8px;height:8px;border-radius:2px;background:${dot};flex-shrink:0;margin-top:4px;"></div>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:500;">${esc(e.description)}</div>
+        <div style="font-size:11px;color:var(--muted);">${esc(e.catName)} · Due ${fmtDate(e.date)}</div>
+      </div>
+      <span class="pill ${sCls}" style="font-size:10px;">${esc(e.status)}</span>
+      <span style="font-weight:700;font-size:14px;min-width:64px;text-align:right;">${fmt$(e.amount)}</span>
+    </div>`;
+  }
+
+  function payGroup(title, items, emptyMsg, urgent) {
+    return `<div class="pay-group">
+      <div class="pay-group-title${urgent?' pay-urgent':''}">${title}</div>
+      ${items.length === 0
+        ? `<div class="pay-empty">${emptyMsg}</div>`
+        : items.map(payRow).join('')}
+    </div>`;
+  }
+
+  if (payments.length === 0) {
+    return `<div class="card"><div class="empty-state">
+      <div class="empty-icon">📅</div>
+      <p>No expenses with dates yet. Add an expense with a due date to see your payment schedule.</p>
+    </div></div>`;
+  }
+
+  return `<div class="card">
+    <div class="card-title" style="margin-bottom:20px;">Payment Schedule</div>
+    ${overdue.length   > 0 ? payGroup('⚠ Overdue', overdue, '', true) : ''}
+    ${payGroup('Today',      todayDue,  '✓ Nothing due today', false)}
+    ${payGroup('This Week',  thisWeek,  '✓ Nothing due this week', false)}
+    ${payGroup('This Month', thisMonth, '✓ Nothing due this month', false)}
+    ${later.length     > 0 ? payGroup('Later', later, '', false) : ''}
+  </div>`;
+}
+
+function setBudgetView(v) { ui.budgetView = v; renderBudget(); }
+
+function updateTotalBudget(val) {
+  state.wedding.totalBudget = parseFloat(val) || 0;
+  save(); renderBudget();
+}
+
+function updateCatPlanned(catId, val) {
+  const cat = state.budget.categories.find(c => c.id === catId);
+  if (cat) { cat.planned = parseFloat(val) || 0; save(); renderBudget(); }
+}
+
+function toggleBudgetCat(id) {
+  if (ui.expandedBudgetCats.has(id)) ui.expandedBudgetCats.delete(id);
+  else ui.expandedBudgetCats.add(id);
+  renderBudget();
+}
+
+function showExpenseModal(catId, expId) {
+  const cat  = catId ? state.budget.categories.find(c => c.id === catId) : null;
+  const exp  = expId && cat ? (cat.expenses||[]).find(e => e.id === expId) : null;
+  const catOpts = state.budget.categories.map(c =>
+    `<option value="${c.id}" ${c.id===(catId||'')? 'selected':''}>${esc(c.name)}</option>`).join('');
+  const stOpts = ['quoted','invoiced','paid'].map(s =>
+    `<option value="${s}" ${(exp?.status||'quoted')===s?'selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join('');
+
+  openAppModal(`
+    <div class="modal-header">
+      <div class="modal-title">${exp?'Edit':'Add'} Expense</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category *</label>
+      <select class="form-input" id="em-cat">${catOpts}</select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description *</label>
+      <input class="form-input" id="em-desc" value="${esc(exp?.description||'')}" placeholder="e.g. Venue deposit">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Amount ($) *</label>
+        <input class="form-input" id="em-amt" type="number" value="${exp?.amount||''}" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" id="em-date" type="date" value="${esc(exp?.date||'')}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select class="form-input" id="em-status">${stOpts}</select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAppModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveExpense('${catId||''}','${expId||''}')">
+        ${exp?'Save Changes':'Add Expense'}
+      </button>
+    </div>`);
+}
+
+function saveExpense(oldCatId, expId) {
+  const newCatId = document.getElementById('em-cat').value;
+  const desc     = document.getElementById('em-desc').value.trim();
+  const amt      = parseFloat(document.getElementById('em-amt').value) || 0;
+  if (!desc) { alert('Description is required.'); return; }
+  const data = {
+    id: expId || ('exp_'+uid()), description: desc, amount: amt,
+    date:   document.getElementById('em-date').value,
+    status: document.getElementById('em-status').value,
+  };
+  // Remove from old category if category changed
+  if (expId && oldCatId && oldCatId !== newCatId) {
+    const old = state.budget.categories.find(c => c.id === oldCatId);
+    if (old) old.expenses = (old.expenses||[]).filter(e => e.id !== expId);
+  }
+  const cat = state.budget.categories.find(c => c.id === newCatId);
+  if (!cat) return;
+  if (!cat.expenses) cat.expenses = [];
+  if (expId) {
+    const idx = cat.expenses.findIndex(e => e.id === expId);
+    if (idx >= 0) cat.expenses[idx] = data; else cat.expenses.push(data);
+  } else {
+    cat.expenses.push(data);
+  }
+  save(); closeAppModal(); renderBudget();
+  toast(expId?'Expense updated!':'Expense added!', 'success');
+}
+
+function deleteExpense(catId, expId) {
+  if (!confirm('Delete this expense?')) return;
+  const cat = state.budget.categories.find(c => c.id === catId);
+  if (cat) cat.expenses = (cat.expenses||[]).filter(e => e.id !== expId);
+  save(); renderBudget();
+  toast('Expense deleted.', '');
+}
+
+function exportBudgetCSV() {
+  const rows = [['Category','Planned','Allocated','Spent','Remaining','% Used']];
+  state.budget.categories.forEach(cat => {
+    const spent     = calcCatSpent(cat);
+    const allocated = calcCatAllocated(cat.name);
+    const planned   = cat.planned || 0;
+    rows.push([cat.name, planned, allocated, spent, planned-spent,
+      planned>0?Math.round(spent/planned*100)+'%':'—']);
+  });
+  rows.push([]);
+  rows.push(['Date','Category','Description','Status','Amount']);
+  state.budget.categories.forEach(cat => {
+    (cat.expenses||[]).forEach(e => {
+      rows.push([e.date||'',cat.name,e.description,e.status,e.amount]);
+    });
+  });
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'wedding-budget.csv'; a.click();
+  URL.revokeObjectURL(url);
+  toast('Budget exported as CSV!', 'success');
+}
+
+// ─────────────────────────────────────────────
+// BUDGET CATEGORY MANAGEMENT
+// ─────────────────────────────────────────────
+const CAT_PALETTE = ['#8B6FA8','#D4756A','#4A7FC1','#5BAD8A','#E5873A','#9DB0CC','#C9A227','#B8B0C8','#D4A5B8','#6BAA8E','#E07B54','#7B9CC8'];
+
+function showAddCategoryModal() {
+  const usedColors = (state.budget.categories||[]).map(c => c.color);
+  const nextColor = CAT_PALETTE.find(c => !usedColors.includes(c)) || '#9DB0CC';
+  openAppModal(`
+    <div class="modal-header">
+      <div class="modal-title">Add Budget Category</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category Name *</label>
+      <input class="form-input" id="nc-name" placeholder="e.g. Honeymoon, Hair &amp; Makeup">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Planned Amount ($)</label>
+        <input class="form-input" id="nc-planned" type="number" placeholder="0" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Color</label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="color" id="nc-color" value="${nextColor}" style="width:48px;height:36px;border:1px solid var(--border);border-radius:6px;padding:2px;cursor:pointer;">
+          <div style="display:flex;gap:4px;flex-wrap:wrap;max-width:200px;">
+            ${CAT_PALETTE.map(c=>`<div onclick="document.getElementById('nc-color').value='${c}'" style="width:20px;height:20px;border-radius:4px;background:${c};cursor:pointer;border:2px solid transparent;" onmouseover="this.style.borderColor='#333'" onmouseout="this.style.borderColor='transparent'"></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAppModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNewCategory()">Add Category</button>
+    </div>
+  `);
+}
+
+function saveNewCategory() {
+  const name    = (document.getElementById('nc-name').value||'').trim();
+  const planned = parseFloat(document.getElementById('nc-planned').value) || 0;
+  const color   = document.getElementById('nc-color').value || '#9DB0CC';
+  if (!name) { alert('Please enter a category name.'); return; }
+  const dup = (state.budget.categories||[]).find(c => c.name.toLowerCase() === name.toLowerCase());
+  if (dup) { alert('A category with this name already exists.'); return; }
+  const id = 'cat_' + Date.now();
+  state.budget.categories.push({ id, name, color, planned, expenses: [] });
+  save(); closeAppModal(); renderBudget();
+  toast('Category added!', 'success');
+}
+
+function showEditCategoryModal(id) {
+  const cat = (state.budget.categories||[]).find(c => c.id === id);
+  if (!cat) return;
+  openAppModal(`
+    <div class="modal-header">
+      <div class="modal-title">Edit Category</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category Name *</label>
+      <input class="form-input" id="ec-name" value="${esc(cat.name)}">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Planned Amount ($)</label>
+        <input class="form-input" id="ec-planned" type="number" value="${cat.planned||0}" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Color</label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="color" id="ec-color" value="${cat.color||'#9DB0CC'}" style="width:48px;height:36px;border:1px solid var(--border);border-radius:6px;padding:2px;cursor:pointer;">
+          <div style="display:flex;gap:4px;flex-wrap:wrap;max-width:200px;">
+            ${CAT_PALETTE.map(c=>`<div onclick="document.getElementById('ec-color').value='${c}'" style="width:20px;height:20px;border-radius:4px;background:${c};cursor:pointer;border:2px solid transparent;" onmouseover="this.style.borderColor='#333'" onmouseout="this.style.borderColor='transparent'"></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAppModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditCategory('${id}')">Save Changes</button>
+    </div>
+  `);
+}
+
+function saveEditCategory(id) {
+  const cat = (state.budget.categories||[]).find(c => c.id === id);
+  if (!cat) return;
+  const name    = (document.getElementById('ec-name').value||'').trim();
+  const planned = parseFloat(document.getElementById('ec-planned').value) || 0;
+  const color   = document.getElementById('ec-color').value || '#9DB0CC';
+  if (!name) { alert('Please enter a category name.'); return; }
+  const dup = (state.budget.categories||[]).find(c => c.id !== id && c.name.toLowerCase() === name.toLowerCase());
+  if (dup) { alert('Another category already uses this name.'); return; }
+  // Update any vendors using old category name
+  const oldName = cat.name;
+  if (oldName !== name) {
+    (state.vendors||[]).forEach(v => { if (v.category === oldName) v.category = name; });
+  }
+  cat.name = name; cat.planned = planned; cat.color = color;
+  save(); closeAppModal(); renderBudget();
+  toast('Category updated!', 'success');
+}
+
+function deleteBudgetCategory(id) {
+  const cat = (state.budget.categories||[]).find(c => c.id === id);
+  if (!cat) return;
+  const vendorsUsing = (state.vendors||[]).filter(v => v.category === cat.name);
+  if (vendorsUsing.length > 0) {
+    openAppModal(`
+      <div class="modal-header"><div class="modal-title">Cannot Delete</div></div>
+      <p style="margin-bottom:16px;color:var(--muted);">
+        <strong>${esc(cat.name)}</strong> has ${vendorsUsing.length} vendor${vendorsUsing.length>1?'s':''} assigned:<br><br>
+        ${vendorsUsing.map(v=>`• ${esc(v.name)}`).join('<br>')}
+      </p>
+      <p style="font-size:13px;color:var(--muted);">Reassign or remove the vendor(s) first, then delete this category.</p>
+      <div class="modal-footer"><button class="btn btn-primary" onclick="closeAppModal()">OK</button></div>
+    `);
+    return;
+  }
+  const hasExpenses = (cat.expenses||[]).length > 0;
+  const msg = hasExpenses
+    ? `Delete "${cat.name}"? It has ${cat.expenses.length} expense(s) that will also be deleted.`
+    : `Delete "${cat.name}"?`;
+  openAppModal(`
+    <div class="modal-header"><div class="modal-title">Delete Category</div></div>
+    <p style="margin-bottom:20px;color:var(--muted);">${esc(msg)}</p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAppModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDeleteCategory('${id}')">Delete</button>
+    </div>
+  `);
+}
+
+function confirmDeleteCategory(id) {
+  state.budget.categories = (state.budget.categories||[]).filter(c => c.id !== id);
+  save(); closeAppModal(); renderBudget();
+  toast('Category deleted.', 'success');
+}
+
+function showCategoryDetailModal(catId) {
+  const rawCat = state.budget.categories.find(c => c.id === catId);
+  if (!rawCat) return;
+  const spent     = calcCatSpent(rawCat);
+  const planned   = rawCat.planned || 0;
+  const remaining = planned - spent;
+  const pct       = planned > 0 ? Math.round(spent / planned * 100) : 0;
+  const cat       = { ...rawCat, spent, remaining, pct };
+  const catVendors = (state.vendors||[]).filter(v => v.category === cat.name);
+  const status     = catStatusInfo(pct, spent, planned);
+  const barColor   = pct >= 100 ? 'var(--danger)' : pct >= 80 ? 'var(--warn)' : (cat.color || 'var(--primary)');
+
+  const expensesHtml = (cat.expenses||[]).length === 0
+    ? `<div class="empty-state" style="padding:20px 0;"><p style="color:var(--muted);">No expenses logged yet.</p></div>`
+    : (cat.expenses||[]).map(e => {
+        const sCls = {paid:'pill-green',invoiced:'pill-blue',quoted:'pill-yellow'}[e.status]||'pill-gray';
+        return `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:500;">${esc(e.description)}</div>
+            ${e.date?`<div style="font-size:11px;color:var(--muted);">${fmtDate(e.date)}</div>`:''}
+          </div>
+          <span class="pill ${sCls}" style="font-size:10px;">${esc(e.status)}</span>
+          <span style="font-weight:700;font-size:14px;min-width:60px;text-align:right;">${fmt$(e.amount)}</span>
+          <button class="btn btn-ghost btn-sm" style="padding:2px 6px;" onclick="showExpenseModal('${cat.id}','${e.id}')">✎</button>
+          <button class="btn btn-ghost btn-sm" style="padding:2px 6px;color:var(--danger);"
+            onclick="deleteExpense('${cat.id}','${e.id}');setTimeout(()=>showCategoryDetailModal('${cat.id}'),50)">✕</button>
+        </div>`;
+      }).join('');
+
+  const vendorsHtml = catVendors.length === 0
+    ? `<div style="padding:10px 0;font-size:13px;color:var(--muted);">No vendors in this category yet.</div>`
+    : catVendors.map(v => {
+        const vCls = v.status==='signed'?'pill-green':v.status==='draft'?'pill-yellow':'pill-gray';
+        return `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:500;">${esc(v.name)}</div>
+            ${v.contact?`<div style="font-size:11px;color:var(--muted);">${esc(v.contact)}</div>`:''}
+          </div>
+          <span class="pill ${vCls}" style="font-size:10px;">${v.status==='not_booked'?'Unbooked':esc(v.status)}</span>
+          <span style="font-weight:700;font-size:14px;min-width:60px;text-align:right;">${fmt$(v.quote)}</span>
+          <button class="btn btn-ghost btn-sm" style="padding:2px 6px;" onclick="closeAppModal();showVendorModal('${v.id}')">✎</button>
+        </div>`;
+      }).join('');
+
+  openAppModal(`
+    <div class="modal-header" style="border-bottom:3px solid ${cat.color||'var(--primary)'};padding-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:16px;height:16px;border-radius:4px;background:${cat.color||'var(--primary)'};flex-shrink:0;"></div>
+        <div class="modal-title">${esc(cat.name)}</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0;">
+      ${detailStat('Budget', fmt$(planned), 'var(--text)')}
+      ${detailStat('Spent', fmt$(spent), pct>=100?'var(--danger)':pct>=80?'var(--warn)':'var(--text)')}
+      ${detailStat('Remaining', fmt$(remaining), remaining>=0?'var(--success)':'var(--danger)')}
+    </div>
+    <div style="background:var(--border);border-radius:6px;height:8px;overflow:hidden;margin-bottom:6px;">
+      <div style="height:100%;border-radius:6px;width:${Math.min(pct,100)}%;background:${barColor};"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:16px;">
+      <span>${pct}% used</span>
+      <span class="pill ${status.cls}" style="font-size:10px;">${status.label}</span>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg);border-radius:var(--radius-sm);margin-bottom:20px;">
+      <span style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">Planned $</span>
+      <input type="number" class="form-input" style="max-width:130px;" value="${planned||''}" placeholder="0"
+        onchange="updateCatPlanned('${cat.id}',this.value);renderBudget();">
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">Vendors (${catVendors.length})</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeAppModal();showVendorModal('')">+ Add Vendor</button>
+    </div>
+    <div style="margin-bottom:20px;">${vendorsHtml}</div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">Expenses (${(cat.expenses||[]).length})</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeAppModal();showExpenseModal('${cat.id}','')">+ Add Expense</button>
+    </div>
+    <div style="margin-bottom:8px;">${expensesHtml}</div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAppModal()">Close</button>
+      <button class="btn btn-primary" onclick="closeAppModal();showEditCategoryModal('${cat.id}')">Edit Category</button>
+    </div>
+  `);
+}
+
+function detailStat(label, value, color) {
+  return `<div style="text-align:center;padding:10px;background:var(--bg);border-radius:var(--radius-sm);">
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px;">${label}</div>
+    <div style="font-size:20px;font-weight:700;color:${color};">${value}</div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+// VENDORS TAB
+// ─────────────────────────────────────────────
+const VENDOR_CATS = ['Venue','Catering','Photography','Flowers','Music','Rentals','Hair & Makeup','Officiant','Transportation','Other'];
+const CHECKLIST_KEYS = [
+  ['dateConfirmed',      'Date confirmed in writing'],
+  ['timeConfirmed',      'Time confirmed in writing'],
+  ['locationConfirmed',  'Location confirmed in writing'],
+  ['costFinal',          'Cost finalized in writing'],
+  ['whatsIncluded',      'What\'s included confirmed'],
+  ['cancellationPolicy', 'Cancellation policy documented'],
+  ['depositTerms',       'Deposit terms documented'],
+  ['contractSigned',     'Contract signed'],
+];
+
+function renderVendors() {
+  const panel = document.getElementById('panel-vendors');
+  const f = ui.vendorFilter;
+  let vendors = (state.vendors || []).slice();
+
+  // Filter
+  if (f.category !== 'all') vendors = vendors.filter(v => v.category === f.category);
+  if (f.status   !== 'all') vendors = vendors.filter(v => v.status   === f.status);
+  if (f.search) {
+    const q = f.search.toLowerCase();
+    vendors = vendors.filter(v =>
+      v.name.toLowerCase().includes(q) ||
+      (v.contact||'').toLowerCase().includes(q) ||
+      (v.email||'').toLowerCase().includes(q));
+  }
+
+  // Sort
+  const { col, dir } = ui.vendorSort;
+  vendors.sort((a, b) => {
+    let av = a[col]||'', bv = b[col]||'';
+    if (col === 'quote') { av = Number(av); bv = Number(bv); }
+    return av < bv ? -dir : av > bv ? dir : 0;
+  });
+
+  const budgetCatNames = (state.budget.categories||[]).map(c => c.name);
+  const allVendorCats = [...new Set([...budgetCatNames, ...(state.vendors||[]).map(v => v.category).filter(Boolean)])].sort();
+  const catOpts = ['all',...allVendorCats].map(c =>
+    `<option value="${esc(c)}" ${f.category===c?'selected':''}>${c==='all'?'All Categories':esc(c)}</option>`).join('');
+  const stOpts = [
+    ['all','All Statuses'],['signed','Signed'],['draft','Draft'],
+    ['not_booked','Not Booked'],['unresponsive','Unresponsive']
+  ].map(([v,l]) => `<option value="${v}" ${f.status===v?'selected':''}>${l}</option>`).join('');
+
+  const vc = calcVendors();
+  const totalQuoted = (state.vendors||[]).reduce((s,v) => s+(Number(v.quote)||0), 0);
+
+  panel.innerHTML = `
+    <div class="tab-header">
+      <div>
+        <div class="section-title">Vendors</div>
+        <div class="section-sub">${vc.signed} signed · ${vc.draft} draft · ${vc.not_booked} unbooked · ${fmt$(totalQuoted)} total quoted</div>
+      </div>
+      <div class="tab-header-actions">
+        <button class="btn btn-primary btn-sm" onclick="showVendorModal('')">+ Add Vendor</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <select class="filter-select" onchange="setVendorFilter('category',this.value)">${catOpts}</select>
+      <select class="filter-select" onchange="setVendorFilter('status',this.value)">${stOpts}</select>
+      <input class="filter-search" placeholder="Search vendors…"
+        value="${esc(f.search)}" oninput="setVendorFilter('search',this.value)">
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden;">
+      ${vendors.length===0
+        ? `<div class="empty-state" style="padding:48px 20px;">
+            <div class="empty-icon">🤝</div>
+            <p>No vendors yet — click <strong>Add Vendor</strong> to get started.</p>
+          </div>`
+        : `<div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead><tr>
+                ${thSort('name','Name')}
+                ${thSort('category','Category')}
+                <th>Contact</th>
+                <th>Email</th>
+                ${thSort('quote','Cost')}
+                ${thSort('status','Status')}
+                <th style="width:80px;"></th>
+              </tr></thead>
+              <tbody>
+                ${vendors.map(v => renderVendorRows(v)).join('')}
+              </tbody>
+            </table>
+          </div>`}
+    </div>`;
+}
+
+function thSort(col, label) {
+  const active = ui.vendorSort.col === col;
+  const arrow  = active ? (ui.vendorSort.dir === 1 ? ' ↑' : ' ↓') : '';
+  return `<th onclick="sortVendors('${col}')" style="${active?'color:var(--primary);':''}">${label}${arrow}</th>`;
+}
+
+function renderVendorRows(v) {
+  const isOpen  = ui.expandedVendors.has(v.id);
+  const sCls    = { signed:'pill-green', draft:'pill-yellow', not_booked:'pill-gray', unresponsive:'pill-red' }[v.status] || 'pill-gray';
+  const sLabel  = { signed:'✓ Signed', draft:'⏳ Draft', not_booked:'Unbooked', unresponsive:'⚠ Unresponsive' }[v.status] || v.status;
+  const balance = (Number(v.quote)||0) - (Number(v.deposit)||0);
+  const clDone  = Object.values(v.checklist||{}).filter(Boolean).length;
+  const clTotal = CHECKLIST_KEYS.length;
+
+  let detail = '';
+  if (isOpen) {
+    detail = `<tr class="detail-row"><td colspan="7">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div class="detail-section-title">Contact</div>
+          <div class="detail-grid-2" style="margin-bottom:12px;">
+            ${dKV('Contact',v.contact||'—')}
+            ${dKV('Phone',v.phone||'—')}
+            ${dKV('Email',v.email||'—')}
+            ${dKV('Website',v.website||'—')}
+          </div>
+          <div class="detail-section-title">Financials</div>
+          <div class="detail-grid-2">
+            ${dKV('Quote', fmt$(v.quote))}
+            ${dKV('Deposit Paid', fmt$(v.deposit))}
+            ${dKV('Balance Due', fmt$(balance))}
+            ${dKV('Deposit Date', v.depositDate ? fmtDate(v.depositDate) : '—')}
+          </div>
+          ${v.notes ? `<div class="detail-section-title" style="margin-top:12px;">Notes</div>
+            <p style="font-size:13px;color:var(--muted);">${esc(v.notes)}</p>` : ''}
+          <div style="display:flex;gap:8px;margin-top:16px;">
+            <button class="btn btn-primary btn-sm" onclick="showVendorModal('${v.id}')">Edit Vendor</button>
+            <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="deleteVendor('${v.id}')">Delete</button>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div class="detail-section-title" style="margin-bottom:0;">Contract Checklist</div>
+            <span style="font-size:11px;font-weight:600;color:${clDone===clTotal?'var(--success)':'var(--muted)'};">${clDone}/${clTotal}</span>
+          </div>
+          <div class="checklist-grid">
+            ${CHECKLIST_KEYS.map(([key, label]) => {
+              const checked = !!(v.checklist||{})[key];
+              return `<label class="checklist-item ${checked?'checked':''}">
+                <input type="checkbox" ${checked?'checked':''}
+                  onchange="toggleChecklist('${v.id}','${key}',this.checked)">
+                <span>${esc(label)}</span>
+              </label>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    </td></tr>`;
+  }
+
+  return `
+    <tr style="cursor:pointer;" onclick="toggleVendorExpand('${v.id}')">
+      <td><span style="font-weight:500;">${esc(v.name)}</span> ${isOpen?'<span style="color:var(--muted);font-size:11px;">▲</span>':'<span style="color:var(--muted);font-size:11px;">▼</span>'}</td>
+      <td>${esc(v.category)}</td>
+      <td style="color:var(--muted);">${esc(v.contact||'—')}</td>
+      <td style="color:var(--muted);">${v.email?`<a href="mailto:${esc(v.email)}" onclick="event.stopPropagation()" style="color:var(--info);">${esc(v.email)}</a>`:'—'}</td>
+      <td style="font-weight:600;">${fmt$(v.quote)}</td>
+      <td><span class="pill ${sCls}" style="font-size:11px;">${sLabel}</span></td>
+      <td onclick="event.stopPropagation();">
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-ghost btn-sm" onclick="showVendorModal('${v.id}')">Edit</button>
+        </div>
+      </td>
+    </tr>
+    ${detail}`;
+}
+
+function dKV(k, v) {
+  return `<div class="detail-kv"><span class="detail-k">${k}</span><span class="detail-v">${esc(v)}</span></div>`;
+}
+
+function toggleVendorExpand(id) {
+  if (ui.expandedVendors.has(id)) ui.expandedVendors.delete(id);
+  else ui.expandedVendors.add(id);
+  renderVendors();
+}
+
+function setVendorFilter(field, val) {
+  ui.vendorFilter[field] = val;
+  renderVendors();
+}
+
+function sortVendors(col) {
+  if (ui.vendorSort.col === col) ui.vendorSort.dir *= -1;
+  else { ui.vendorSort.col = col; ui.vendorSort.dir = 1; }
+  renderVendors();
+}
+
+function showVendorModal(id) {
+  const v = id ? (state.vendors||[]).find(v => v.id === id) : null;
+  const budgetCatNames = (state.budget.categories||[]).map(c => c.name);
+  const vendorCatNames = [...new Set([...budgetCatNames, ...(state.vendors||[]).map(v2 => v2.category).filter(Boolean)])];
+  const defaultCat = v?.category || (budgetCatNames[0] || 'Venue');
+  const catOpts = vendorCatNames.map(c =>
+    `<option value="${esc(c)}" ${defaultCat===c?'selected':''}>${esc(c)}</option>`).join('');
+  const stOpts = [
+    ['not_booked','Not Booked'],['signed','✓ Signed'],
+    ['draft','⏳ Draft'],['unresponsive','⚠ Unresponsive']
+  ].map(([val,lbl]) => `<option value="${val}" ${(v?.status||'not_booked')===val?'selected':''}>${lbl}</option>`).join('');
+
+  openAppModal(`
+    <div class="modal-header">
+      <div class="modal-title">${v?'Edit Vendor':'Add Vendor'}</div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Vendor Name *</label>
+        <input class="form-input" id="vm-name" value="${esc(v?.name||'')}" placeholder="e.g. Vineyard Estate">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-input" id="vm-cat">${catOpts}</select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Contact Name</label>
+        <input class="form-input" id="vm-contact" value="${esc(v?.contact||'')}" placeholder="e.g. Sarah Miller">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <input class="form-input" id="vm-phone" value="${esc(v?.phone||'')}" placeholder="(555) 000-0000">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="vm-email" type="email" value="${esc(v?.email||'')}" placeholder="vendor@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Website</label>
+        <input class="form-input" id="vm-website" value="${esc(v?.website||'')}" placeholder="vendor.com">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Quote / Total Cost ($)</label>
+        <input class="form-input" id="vm-quote" type="number" value="${v?.quote||''}" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Deposit Paid ($)</label>
+        <input class="form-input" id="vm-deposit" type="number" value="${v?.deposit||''}" placeholder="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-input" id="vm-status">${stOpts}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Deposit Date</label>
+        <input class="form-input" id="vm-depdate" type="date" value="${esc(v?.depositDate||'')}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea class="form-input" id="vm-notes" rows="2" placeholder="Any details or reminders…">${esc(v?.notes||'')}</textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAppModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveVendor('${id||''}')">
+        ${v?'Save Changes':'Add Vendor'}
+      </button>
+    </div>`);
+}
+
+function saveVendor(id) {
+  const name = document.getElementById('vm-name').value.trim();
+  if (!name) { alert('Vendor name is required.'); return; }
+  const data = {
+    name,
+    category:    document.getElementById('vm-cat').value,
+    contact:     document.getElementById('vm-contact').value.trim(),
+    phone:       document.getElementById('vm-phone').value.trim(),
+    email:       document.getElementById('vm-email').value.trim(),
+    website:     document.getElementById('vm-website').value.trim(),
+    quote:       parseFloat(document.getElementById('vm-quote').value) || 0,
+    deposit:     parseFloat(document.getElementById('vm-deposit').value) || 0,
+    status:      document.getElementById('vm-status').value,
+    depositDate: document.getElementById('vm-depdate').value,
+    notes:       document.getElementById('vm-notes').value.trim(),
+  };
+  if (id) {
+    const v = (state.vendors||[]).find(v => v.id === id);
+    if (v) Object.assign(v, data);
+  } else {
+    if (!state.vendors) state.vendors = [];
+    state.vendors.push({ id: 'v_'+uid(), checklist: emptyChecklist(), ...data });
+  }
+  save(); closeAppModal(); renderVendors();
+  toast(id?'Vendor updated!':'Vendor added!', 'success');
+}
+
+function deleteVendor(id) {
+  if (!confirm('Delete this vendor? This cannot be undone.')) return;
+  state.vendors = (state.vendors||[]).filter(v => v.id !== id);
+  ui.expandedVendors.delete(id);
+  save(); renderVendors();
+  toast('Vendor deleted.', '');
+}
+
+function toggleChecklist(vendorId, key, val) {
+  const v = (state.vendors||[]).find(v => v.id === vendorId);
+  if (v) { if (!v.checklist) v.checklist = emptyChecklist(); v.checklist[key] = val; save(); renderVendors(); }
+}
+
+// ─────────────────────────────────────────────
+// GUESTS TAB
+// ─────────────────────────────────────────────
+function renderGuests() {
+  const panel = document.getElementById('panel-guests');
+  const g = calcGuests();
+  const views = ['list','seating','gifts'];
+  const labels = ['👥 Guest List','🪑 Seating','🎁 Gifts'];
+
+  panel.innerHTML = `
+    <div class="tab-header">
+      <div>
+        <div class="section-title">Guests &amp; Logistics</div>
+        <div class="section-sub">${g.total} invited · ${g.yes} confirmed · ${g.pending} pending</div>
+      </div>
+      <div class="tab-header-actions">
+        <button class="btn btn-ghost btn-sm" onclick="triggerGuestCSV()">⬆ Import CSV</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportGuestsCSV()">⬇ Export CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="showGuestModal('')">+ Add Guest</button>
+      </div>
+    </div>
+    <input type="file" id="guest-csv-input" accept=".csv" style="display:none" onchange="handleGuestCSV(this)">
+
+    <div class="sub-tabs">
+      ${views.map((v,i) => `<button class="sub-tab-btn ${ui.guestsView===v?'active':''}" onclick="setGuestsView('${v}')">${labels[i]}</button>`).join('')}
+    </div>
+
+    <div id="guests-view-content"></div>`;
+
+  renderGuestsView();
+}
+
+function renderGuestsView() {
+  const el = document.getElementById('guests-view-content');
+  if (!el) return;
+  if      (ui.guestsView === 'list')    el.innerHTML = renderGuestList();
+  else if (ui.guestsView === 'seating') el.innerHTML = renderGuestSeating();
+  else if (ui.guestsView === 'gifts')   el.innerHTML = renderGuestGifts();
+}
+
+function setGuestsView(v) { ui.guestsView = v; renderGuests(); }
+
+function renderGuestList() {
+  const f = ui.guestFilter;
+  let list = (state.guests.list || []).slice();
+
+  // Dietary summary
+  const dietCounts = {};
+  list.forEach(g => { if (g.dietary) dietCounts[g.dietary] = (dietCounts[g.dietary]||0)+1; });
+  const dietChips = Object.entries(dietCounts).map(([d,n]) =>
+    `<span class="d-chip ${f.dietary===d?'active':''}" onclick="setGuestDietFilter('${esc(d)}')">${n} ${esc(d)}</span>`).join('');
+
+  // Filter
+  if (f.rsvp !== 'all')  list = list.filter(g => g.rsvp === f.rsvp);
+  if (f.dietary)         list = list.filter(g => g.dietary === f.dietary);
+  if (f.search) {
+    const q = f.search.toLowerCase();
+    list = list.filter(g =>
+      g.name.toLowerCase().includes(q) ||
+      (g.email||'').toLowerCase().includes(q) ||
+      (g.plusOneName||'').toLowerCase().includes(q));
+  }
+
+  const g = calcGuests();
+  const rsvpBtns = [['all','All'],['yes','✓ Yes'],['no','✗ No'],['pending','⏳ Pending']];
+
+  return `
+    <!-- RSVP summary -->
+    <div class="card section-gap">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;">
+        ${rsvpStat2(g.total, 'Invited',  'var(--text)')}
+        ${rsvpStat2(g.yes,   'Attending','var(--success)')}
+        ${rsvpStat2(g.no,    'Declined', 'var(--danger)')}
+        ${rsvpStat2(g.pending,'Pending', 'var(--warn)')}
+      </div>
+      ${g.total > 0 ? `
+      <div class="progress-bar-bg" style="height:8px;margin-bottom:6px;">
+        <div class="progress-bar-fill green" style="width:${Math.round(g.yes/g.total*100)}%"></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">
+        ${Math.round(g.yes/g.total*100)}% confirmed
+        ${state.guests.rsvpDeadline ? ` · RSVP deadline: <strong>${fmtDate(state.guests.rsvpDeadline)}</strong>` : ''}
+      </div>` : ''}
+      ${Object.keys(dietCounts).length > 0 ? `
+      <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px;">
+        <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px;">DIETARY RESTRICTIONS</div>
+        <div class="dietary-chips">
+          ${f.dietary ? `<span class="d-chip active" onclick="setGuestDietFilter('')">✕ Clear filter</span>` : ''}
+          ${dietChips}
+        </div>
+      </div>` : ''}
+    </div>
+
+    <!-- Filter bar -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+      <div class="rsvp-filter-bar">
+        ${rsvpBtns.map(([v,l]) => `<button class="rsvp-btn ${f.rsvp===v?'active':''}" onclick="setGuestRsvpFilter('${v}')">${l}</button>`).join('')}
+      </div>
+      <input class="filter-search" style="max-width:220px;" placeholder="Search guests…"
+        value="${esc(f.search)}" oninput="setGuestSearchFilter(this.value)">
+    </div>
+
+    <!-- Guest table -->
+    <div class="card" style="padding:0;overflow:hidden;">
+      ${list.length === 0
+        ? `<div class="empty-state" style="padding:48px;"><div class="empty-icon">👥</div>
+            <p>${(state.guests.list||[]).length === 0 ? 'No guests yet. Click <strong>Add Guest</strong> to get started.' : 'No guests match your filters.'}</p></div>`
+        : `<div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead><tr>
+                <th>Name</th><th>RSVP</th><th>+1</th><th>Dietary</th>
+                <th>Table</th><th>Email</th><th style="width:70px;"></th>
+              </tr></thead>
+              <tbody>${list.map(g => renderGuestRow(g)).join('')}</tbody>
+            </table>
+          </div>`}
+    </div>`;
+}
+
+function rsvpStat2(n, label, color) {
+  return `<div style="text-align:center;padding:10px;background:var(--bg);border-radius:8px;">
+    <div style="font-size:24px;font-weight:700;color:${color};">${n}</div>
+    <div style="font-size:11px;color:var(--muted);font-weight:500;">${label}</div>
+  </div>`;
+}
+
+function renderGuestRow(g) {
+  const rCls = {yes:'pill-green',no:'pill-red',pending:'pill-yellow'}[g.rsvp]||'pill-gray';
+  const rLbl = {yes:'✓ Yes',no:'✗ No',pending:'⏳ Pending'}[g.rsvp]||g.rsvp;
+  return `<tr>
+    <td>
+      <div style="font-weight:500;">${esc(g.name)}</div>
+      ${g.phone ? `<div style="font-size:11px;color:var(--muted);">${esc(g.phone)}</div>` : ''}
+    </td>
+    <td><span class="pill ${rCls}" style="font-size:11px;">${rLbl}</span></td>
+    <td style="font-size:12px;">${g.plusOne ? `✓ ${esc(g.plusOneName||'')}` : '—'}</td>
+    <td style="font-size:12px;">${g.dietary ? `<span class="pill pill-blue" style="font-size:10px;">${esc(g.dietary)}</span>` : '—'}</td>
+    <td style="font-size:12px;">${esc(g.table||'—')}</td>
+    <td style="font-size:12px;">${g.email ? `<a href="mailto:${esc(g.email)}" style="color:var(--info);">${esc(g.email)}</a>` : '—'}</td>
+    <td>
+      <div style="display:flex;gap:4px;">
+        <button class="btn btn-ghost btn-sm" onclick="showGuestModal('${g.id}')">Edit</button>
+        <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="deleteGuest('${g.id}')">✕</button>
+      </div>
+    </td>
+  </tr>`;
+}
+
+function renderGuestSeating() {
+  const list = (state.guests.list || []).filter(g => g.rsvp !== 'no');
+  const unseated = list.filter(g => !g.table);
+  const byTable = {};
+  list.filter(g => g.table).forEach(g => {
+    if (!byTable[g.table]) byTable[g.table] = [];
+    byTable[g.table].push(g);
+  });
+  const tables = Object.keys(byTable).sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
+
+  return `
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span style="font-size:13px;color:var(--muted);">Tables:</span>
+        <input type="number" class="form-input" style="width:70px;" value="${state.guests.tableCount||10}"
+          onchange="state.guests.tableCount=parseInt(this.value)||10;save();" min="1">
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span style="font-size:13px;color:var(--muted);">Seats/table:</span>
+        <input type="number" class="form-input" style="width:70px;" value="${state.guests.tableCapacity||8}"
+          onchange="state.guests.tableCapacity=parseInt(this.value)||8;save();" min="1">
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="printSeating()">🖨️ Print Seating</button>
+      <span style="font-size:12px;color:var(--muted);margin-left:auto;">${list.length - unseated.length} seated · ${unseated.length} unseated</span>
+    </div>
+
+    ${unseated.length > 0 ? `
+    <div class="card section-gap" style="border-color:var(--warn);">
+      <div class="card-title" style="color:var(--warn);">⚠ Unseated Guests (${unseated.length})</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${unseated.map(g => `<span class="pill pill-yellow">${esc(g.name)}</span>`).join('')}
+      </div>
+    </div>` : ''}
+
+    ${tables.length === 0
+      ? `<div class="empty-state"><div class="empty-icon">🪑</div><p>No seating assignments yet. Edit guests and fill in their table.</p></div>`
+      : `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;">
+          ${tables.map(tbl => `
+            <div class="card" style="padding:16px;">
+              <div style="font-weight:700;font-size:14px;margin-bottom:10px;">🪑 ${esc(tbl)}
+                <span style="font-size:11px;color:var(--muted);font-weight:400;margin-left:6px;">(${byTable[tbl].length} guests)</span>
+              </div>
+              ${byTable[tbl].map(g => `
+                <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px;">
+                  <span style="flex:1;">${esc(g.name)}</span>
+                  ${g.dietary ? `<span class="pill pill-blue" style="font-size:10px;">${esc(g.dietary)}</span>` : ''}
+                  <button class="btn btn-ghost btn-sm" style="padding:2px 8px;" onclick="showGuestModal('${g.id}')">✎</button>
+                </div>`).join('')}
+            </div>`).join('')}
+        </div>`}`;
+}
+
+function renderGuestGifts() {
+  const list = (state.guests.list || []).filter(g => g.rsvp === 'yes' || g.giftReceived);
+  const pending = list.filter(g => g.giftReceived && !g.thankYouSent).length;
+
+  return `
+    ${pending > 0 ? `<div class="budget-alert warn">⚠️ ${pending} guests received gifts but haven't been sent a thank-you note.</div>` : ''}
+    <div class="card" style="padding:0;overflow:hidden;">
+      ${list.length === 0
+        ? `<div class="empty-state" style="padding:48px;"><div class="empty-icon">🎁</div><p>No attending guests yet.</p></div>`
+        : `<div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead><tr>
+                <th>Guest</th>
+                <th style="text-align:center;">Gift Received</th>
+                <th>Gift Description</th>
+                <th style="text-align:center;">Thank You Sent</th>
+                <th style="width:60px;"></th>
+              </tr></thead>
+              <tbody>${list.map(g => `
+                <tr>
+                  <td style="font-weight:500;">${esc(g.name)}</td>
+                  <td style="text-align:center;">
+                    <input type="checkbox" ${g.giftReceived?'checked':''} style="accent-color:var(--primary);width:16px;height:16px;"
+                      onchange="updateGuestField('${g.id}','giftReceived',this.checked)">
+                  </td>
+                  <td>
+                    <input type="text" class="inline-input" style="text-align:left;"
+                      value="${esc(g.giftDescription||'')}" placeholder="e.g. KitchenAid mixer"
+                      onchange="updateGuestField('${g.id}','giftDescription',this.value)">
+                  </td>
+                  <td style="text-align:center;">
+                    <input type="checkbox" ${g.thankYouSent?'checked':''} style="accent-color:var(--success);width:16px;height:16px;"
+                      onchange="updateGuestField('${g.id}','thankYouSent',this.checked)">
+                  </td>
+                  <td><button class="btn btn-ghost btn-sm" onclick="showGuestModal('${g.id}')">Edit</button></td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`}
+    </div>`;
+}
+
+// Guest filters
+function setGuestRsvpFilter(v)    { ui.guestFilter.rsvp = v;    renderGuestsView(); }
+function setGuestDietFilter(v)    { ui.guestFilter.dietary = v;  renderGuestsView(); }
+function setGuestSearchFilter(v)  { ui.guestFilter.search = v;   renderGuestsView(); }
+
+// Guest inline field update (for gift tracker checkboxes)
+function updateGuestField(id, field, val) {
+  const g = (state.guests.list||[]).find(g => g.id === id);
+  if (g) { g[field] = val; save(); }
+}
+
+function showGuestModal(id) {
+  const g = id ? (state.guests.list||[]).find(g => g.id === id) : null;
+  const rsvpOpts = ['pending','yes','no'].map(v =>
+    `<option value="${v}" ${(g?.rsvp||'pending')===v?'selected':''}>${{pending:'⏳ Pending',yes:'✓ Yes',no:'✗ No'}[v]}</option>`).join('');
+  const dietOpts = ['','vegetarian','vegan','gluten-free','dairy-free','nut allergy','shellfish','kosher','halal','other'].map(v =>
+    `<option value="${v}" ${(g?.dietary||'')===v?'selected':''}>${v||'None'}</option>`).join('');
+
+  openAppModal(`
+    <div class="modal-header">
+      <div class="modal-title">${g ? 'Edit Guest' : 'Add Guest'}</div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input class="form-input" id="gm-name" value="${esc(g?.name||'')}" placeholder="e.g. Alice Thompson">
+      </div>
+      <div class="form-group">
+        <label class="form-label">RSVP Status</label>
+        <select class="form-input" id="gm-rsvp">${rsvpOpts}</select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="gm-email" type="email" value="${esc(g?.email||'')}" placeholder="guest@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <input class="form-input" id="gm-phone" value="${esc(g?.phone||'')}" placeholder="(555) 000-0000">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Dietary Restriction</label>
+        <select class="form-input" id="gm-dietary">${dietOpts}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Table Assignment</label>
+        <input class="form-input" id="gm-table" value="${esc(g?.table||'')}" placeholder="e.g. Table 3">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="display:flex;align-items:center;gap:8px;padding-top:20px;">
+        <input type="checkbox" id="gm-plus1" ${g?.plusOne?'checked':''} style="accent-color:var(--primary);width:16px;height:16px;">
+        <label for="gm-plus1" style="font-size:13px;cursor:pointer;">Has a +1</label>
+      </div>
+      <div class="form-group">
+        <label class="form-label">+1 Name</label>
+        <input class="form-input" id="gm-plus1name" value="${esc(g?.plusOneName||'')}" placeholder="Partner's name">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <input class="form-input" id="gm-notes" value="${esc(g?.notes||'')}" placeholder="Any notes…">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAppModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGuest('${id||''}')">
+        ${g ? 'Save Changes' : 'Add Guest'}
+      </button>
+    </div>`);
+}
+
+function saveGuest(id) {
+  const name = document.getElementById('gm-name').value.trim();
+  if (!name) { alert('Guest name is required.'); return; }
+  const data = {
+    name,
+    rsvp:        document.getElementById('gm-rsvp').value,
+    email:       document.getElementById('gm-email').value.trim(),
+    phone:       document.getElementById('gm-phone').value.trim(),
+    dietary:     document.getElementById('gm-dietary').value,
+    table:       document.getElementById('gm-table').value.trim(),
+    plusOne:     document.getElementById('gm-plus1').checked,
+    plusOneName: document.getElementById('gm-plus1name').value.trim(),
+    notes:       document.getElementById('gm-notes').value.trim(),
+  };
+  if (!state.guests.list) state.guests.list = [];
+  if (id) {
+    const g = state.guests.list.find(g => g.id === id);
+    if (g) Object.assign(g, data);
+  } else {
+    state.guests.list.push({
+      id: 'g_'+uid(), giftReceived: false,
+      giftDescription: '', thankYouSent: false, ...data,
+    });
+  }
+  save(); closeAppModal(); renderGuests();
+  toast(id ? 'Guest updated!' : 'Guest added!', 'success');
+}
+
+function deleteGuest(id) {
+  if (!confirm('Remove this guest?')) return;
+  state.guests.list = (state.guests.list||[]).filter(g => g.id !== id);
+  save(); renderGuests();
+  toast('Guest removed.', '');
+}
+
+function triggerGuestCSV() { document.getElementById('guest-csv-input').click(); }
+
+function handleGuestCSV(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split('\n').map(l => l.trim()).filter(Boolean);
+    let start = 0;
+    // skip header row if it looks like one
+    if (lines[0] && lines[0].toLowerCase().includes('name')) start = 1;
+    let added = 0;
+    lines.slice(start).forEach(line => {
+      const cols = line.split(',').map(c => c.replace(/^"|"$/g,'').trim());
+      const name = cols[0];
+      if (!name) return;
+      if (!state.guests.list) state.guests.list = [];
+      state.guests.list.push({
+        id: 'g_'+uid(), name,
+        email: cols[1]||'', phone: cols[2]||'',
+        rsvp: 'pending', plusOne: false, plusOneName: '',
+        dietary: '', table: '', giftReceived: false,
+        giftDescription: '', thankYouSent: false, notes: '',
+      });
+      added++;
+    });
+    save(); renderGuests();
+    toast(`${added} guest${added!==1?'s':''} imported!`, 'success');
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+function exportGuestsCSV() {
+  const rows = [['Name','Email','Phone','RSVP','+1','+1 Name','Dietary','Table','Gift Received','Thank You Sent','Notes']];
+  (state.guests.list||[]).forEach(g => {
+    rows.push([g.name,g.email||'',g.phone||'',g.rsvp,g.plusOne?'Yes':'No',
+      g.plusOneName||'',g.dietary||'',g.table||'',
+      g.giftReceived?'Yes':'No',g.thankYouSent?'Yes':'No',g.notes||'']);
+  });
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a'); a.href=url; a.download='wedding-guests.csv'; a.click();
+  URL.revokeObjectURL(url);
+  toast('Guest list exported!', 'success');
+}
+
+function printSeating() {
+  const list = (state.guests.list||[]).filter(g => g.table && g.rsvp !== 'no');
+  const byTable = {};
+  list.forEach(g => { if (!byTable[g.table]) byTable[g.table]=[]; byTable[g.table].push(g); });
+  const tables = Object.keys(byTable).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>Seating Chart</title>
+    <style>body{font-family:sans-serif;padding:32px;}h1{font-size:18px;margin-bottom:4px;}
+    p{color:#666;font-size:13px;margin-bottom:24px;}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+    .tbl{border:1px solid #ddd;border-radius:8px;padding:12px;break-inside:avoid;}
+    .tbl h3{font-size:13px;font-weight:700;margin-bottom:8px;}
+    .row{padding:3px 0;border-bottom:1px solid #eee;font-size:12px;display:flex;justify-content:space-between;}
+    @media print{@page{size:landscape;}}</style></head><body>
+    <h1>Seating Chart — ${esc(state.wedding.name1)} &amp; ${esc(state.wedding.name2)}</h1>
+    <p>${state.wedding.date?fmtDate(state.wedding.date):''} · ${list.length} guests · ${tables.length} tables</p>
+    <div class="grid">${tables.map(t=>`<div class="tbl"><h3>${esc(t)} (${byTable[t].length} guests)</h3>
+      ${byTable[t].map(g=>`<div class="row"><span>${esc(g.name)}</span><span style="color:#999;">${esc(g.dietary||'')}</span></div>`).join('')}
+    </div>`).join('')}</div></body></html>`);
+  w.document.close(); w.print();
+}
+
+// ─────────────────────────────────────────────
+// DECISIONS TAB
+// ─────────────────────────────────────────────
+function renderDecisions() {
+  const panel = document.getElementById('panel-decisions');
+  const pm = state.wedding.partnerMode;
+  const p1 = state.wedding.name1 || 'Partner 1';
+  const p2 = state.wedding.name2 || 'Partner 2';
+  const dec = state.decisions;
+
+  const agreed = DECISIONS_CONFIG.filter(cfg => {
+    const d = dec[cfg.key];
+    return d && (d.locked || (!pm ? d.p1 : (d.p1 && d.p2 && d.p1 === d.p2)));
+  }).length + (dec.custom||[]).filter(d => d.locked || (!pm ? d.p1 : (d.p1 && d.p2 && d.p1 === d.p2))).length;
+  const total = DECISIONS_CONFIG.length + (dec.custom||[]).length;
+
+  panel.innerHTML = `
+    <div class="tab-header">
+      <div>
+        <div class="section-title">Decisions</div>
+        <div class="section-sub">${agreed} of ${total} decisions settled</div>
+      </div>
+      <div class="tab-header-actions">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:white;">
+          <input type="checkbox" ${pm?'checked':''} onchange="togglePartnerMode(this.checked)"
+            style="accent-color:var(--primary);width:15px;height:15px;">
+          Partner Mode
+        </label>
+        <button class="btn btn-ghost btn-sm" onclick="showCustomDecisionModal('')">+ Add Decision</button>
+      </div>
+    </div>
+
+    ${pm ? `<div style="background:var(--primary-light);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:13px;color:var(--primary);">
+      👫 Partner mode on — both <strong>${esc(p1)}</strong> and <strong>${esc(p2)}</strong> can set their choices. Decisions need agreement to lock.
+    </div>` : ''}
+
+    <div style="margin-bottom:24px;">
+      <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;">Planning Choices</div>
+      ${DECISIONS_CONFIG.map(cfg => renderDecisionCard(cfg, dec[cfg.key]||{}, pm, p1, p2)).join('')}
+    </div>
+
+    ${(dec.custom||[]).length > 0 ? `
+    <div>
+      <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;">Custom Decisions</div>
+      ${(dec.custom||[]).map(cd => renderCustomDecisionCard(cd, pm, p1, p2)).join('')}
+    </div>` : ''}`;
+}
+
+function renderDecisionCard(cfg, dec, pm, p1, p2) {
+  const agreed = pm ? (dec.p1 && dec.p2 && dec.p1 === dec.p2) : !!dec.p1;
+  const locked  = dec.locked;
+  const conflict = pm && dec.p1 && dec.p2 && dec.p1 !== dec.p2;
+
+  return `<div class="decision-card ${locked?'locked':''}">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:22px;">${cfg.icon}</span>
+        <div>
+          <div style="font-weight:700;font-size:14px;">${esc(cfg.question)}</div>
+          ${locked ? `<span class="pill pill-green" style="font-size:10px;margin-top:2px;">🔒 Locked in</span>` :
+            agreed && !locked ? `<span class="pill pill-green" style="font-size:10px;margin-top:2px;">✓ Agreed</span>` :
+            conflict ? `<span class="pill pill-red" style="font-size:10px;margin-top:2px;">⚡ Discuss</span>` : ''}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        ${pm && dec.requireBoth !== undefined ? `<label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" ${dec.requireBoth?'checked':''} onchange="toggleRequireBoth('${cfg.key}',this.checked,'builtin')"
+            style="accent-color:var(--primary);"> Require agreement
+        </label>` : ''}
+        ${!locked && agreed && pm ? `<button class="btn btn-ghost btn-sm" onclick="lockDecision('${cfg.key}',true,'builtin')">🔒 Lock</button>` : ''}
+        ${locked ? `<button class="btn btn-ghost btn-sm" onclick="lockDecision('${cfg.key}',false,'builtin')">Unlock</button>` : ''}
+      </div>
+    </div>
+
+    ${locked ? `<div style="margin-top:12px;padding:10px 14px;background:var(--success-bg);border-radius:var(--radius-sm);font-size:13px;color:var(--success);">
+        ✓ Settled on: <strong>${esc(dec.p1)}</strong>
+      </div>` : `
+      ${pm ? `<div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;margin:12px 0 6px;">${esc(p1)}</div>` : `<div style="margin-top:12px;"></div>`}
+      <div class="radio-options">
+        ${cfg.options.map(o => `
+          <label class="radio-option ${dec.p1===o.label?'selected':''}" onclick="setDecision('${cfg.key}','p1','${esc(o.label)}','builtin')">
+            <div><div class="radio-opt-label">${esc(o.label)}</div><div class="radio-opt-desc">${esc(o.desc)}</div></div>
+          </label>`).join('')}
+      </div>
+      ${pm ? `
+      <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;margin:12px 0 6px;">${esc(p2)}</div>
+      <div class="radio-options">
+        ${cfg.options.map(o => `
+          <label class="radio-option ${dec.p2===o.label?(conflict&&dec.p1!==o.label?'p2sel':'selected'):''}
+            ${agreed&&dec.p1===o.label?'agreed':''}" onclick="setDecision('${cfg.key}','p2','${esc(o.label)}','builtin')">
+            <div><div class="radio-opt-label">${esc(o.label)}</div><div class="radio-opt-desc">${esc(o.desc)}</div></div>
+          </label>`).join('')}
+      </div>
+      <div class="consensus-row">
+        <span>${esc(p1)}: <strong>${esc(dec.p1||'—')}</strong></span>
+        <span style="color:var(--muted);">·</span>
+        <span>${esc(p2)}: <strong>${esc(dec.p2||'—')}</strong></span>
+        <span style="margin-left:auto;">
+          ${agreed ? `<span class="con-badge con-agreed">✓ Agreed!</span>` :
+            conflict ? `<span class="con-badge con-discuss">⚡ Different choices — discuss!</span>` :
+            !dec.p1 ? `<span class="con-badge con-pending">⏳ ${esc(p1)} hasn't chosen</span>` :
+            `<span class="con-badge con-pending">⏳ ${esc(p2)} hasn't chosen</span>`}
+        </span>
+      </div>` : ''}
+    `}
+  </div>`;
+}
+
+function renderCustomDecisionCard(cd, pm, p1, p2) {
+  const agreed  = pm ? (cd.p1 && cd.p2 && cd.p1 === cd.p2) : !!cd.p1;
+  const conflict = pm && cd.p1 && cd.p2 && cd.p1 !== cd.p2;
+
+  return `<div class="decision-card ${cd.locked?'locked':''}">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div>
+        <div style="font-weight:700;font-size:14px;">💬 ${esc(cd.question)}</div>
+        ${cd.locked ? `<span class="pill pill-green" style="font-size:10px;margin-top:2px;">🔒 Locked in</span>` :
+          agreed ? `<span class="pill pill-green" style="font-size:10px;margin-top:2px;">✓ Agreed</span>` :
+          conflict ? `<span class="pill pill-red" style="font-size:10px;margin-top:2px;">⚡ Discuss</span>` : ''}
+      </div>
+      <div style="display:flex;gap:6px;">
+        ${!cd.locked && agreed && pm ? `<button class="btn btn-ghost btn-sm" onclick="lockDecision('${cd.id}',true,'custom')">🔒 Lock</button>` : ''}
+        ${cd.locked ? `<button class="btn btn-ghost btn-sm" onclick="lockDecision('${cd.id}',false,'custom')">Unlock</button>` : ''}
+        <button class="btn btn-ghost btn-sm" onclick="showCustomDecisionModal('${cd.id}')">Edit</button>
+        <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="deleteCustomDecision('${cd.id}')">✕</button>
+      </div>
+    </div>
+    ${cd.locked ? `<div style="margin-top:12px;padding:10px 14px;background:var(--success-bg);border-radius:var(--radius-sm);font-size:13px;color:var(--success);">
+        ✓ Settled on: <strong>${esc(cd.p1)}</strong></div>` : `
+      ${pm ? `<div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;margin:12px 0 6px;">${esc(p1)}</div>` : `<div style="margin-top:12px;"></div>`}
+      <div class="radio-options">
+        ${(cd.options||[]).map(o => `
+          <label class="radio-option ${cd.p1===o.label?'selected':''}" onclick="setDecision('${cd.id}','p1','${esc(o.label)}','custom')">
+            <div><div class="radio-opt-label">${esc(o.label)}</div><div class="radio-opt-desc">${esc(o.desc||'')}</div></div>
+          </label>`).join('')}
+      </div>
+      ${pm ? `
+      <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;margin:12px 0 6px;">${esc(p2)}</div>
+      <div class="radio-options">
+        ${(cd.options||[]).map(o => `
+          <label class="radio-option ${cd.p2===o.label?'selected':''}" onclick="setDecision('${cd.id}','p2','${esc(o.label)}','custom')">
+            <div><div class="radio-opt-label">${esc(o.label)}</div><div class="radio-opt-desc">${esc(o.desc||'')}</div></div>
+          </label>`).join('')}
+      </div>
+      <div class="consensus-row">
+        <span>${esc(p1)}: <strong>${esc(cd.p1||'—')}</strong></span>
+        <span style="color:var(--muted);">·</span>
+        <span>${esc(p2)}: <strong>${esc(cd.p2||'—')}</strong></span>
+        <span style="margin-left:auto;">
+          ${agreed ? `<span class="con-badge con-agreed">✓ Agreed!</span>` :
+            conflict ? `<span class="con-badge con-discuss">⚡ Discuss!</span>` :
+            `<span class="con-badge con-pending">⏳ Pending</span>`}
+        </span>
+      </div>` : ''}`}
+  </div>`;
+}
+
+function setDecision(key, partner, value, type) {
+  if (type === 'builtin') {
+    if (!state.decisions[key]) state.decisions[key] = { p1:null, p2:null, locked:false, requireBoth:true };
+    state.decisions[key][partner] = value;
+  } else {
+    const cd = (state.decisions.custom||[]).find(c => c.id === key);
+    if (cd) cd[partner] = value;
+  }
+  save(); renderDecisions();
+}
+
+function lockDecision(key, locked, type) {
+  if (type === 'builtin') {
+    if (state.decisions[key]) state.decisions[key].locked = locked;
+  } else {
+    const cd = (state.decisions.custom||[]).find(c => c.id === key);
+    if (cd) cd.locked = locked;
+  }
+  save(); renderDecisions();
+}
+
+function toggleRequireBoth(key, val, type) {
+  if (type === 'builtin' && state.decisions[key]) state.decisions[key].requireBoth = val;
+  save();
+}
+
+function togglePartnerMode(val) {
+  state.wedding.partnerMode = val;
+  save(); renderDecisions();
+}
+
+function showCustomDecisionModal(id) {
+  const cd = id ? (state.decisions.custom||[]).find(c => c.id === id) : null;
+  const optsStr = cd ? (cd.options||[]).map(o => o.label + (o.desc ? ':'+o.desc : '')).join('\n') : '';
+
+  openAppModal(`
+    <div class="modal-header">
+      <div class="modal-title">${cd ? 'Edit' : 'Add'} Custom Decision</div>
+      <div class="modal-sub">Add options one per line. Optionally add a description after a colon.</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Question *</label>
+      <input class="form-input" id="cdm-q" value="${esc(cd?.question||'')}" placeholder="e.g. Honeymoon destination?">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Options (one per line, optional description after colon)</label>
+      <textarea class="form-input" id="cdm-opts" rows="5" placeholder="Italy: Rome and Amalfi Coast\nBali: Tropical paradise\nJapan: Culture and cuisine">${esc(optsStr)}</textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAppModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCustomDecision('${id||''}')">
+        ${cd ? 'Save Changes' : 'Add Decision'}
+      </button>
+    </div>`);
+}
+
+function saveCustomDecision(id) {
+  const q = document.getElementById('cdm-q').value.trim();
+  if (!q) { alert('Question is required.'); return; }
+  const lines = document.getElementById('cdm-opts').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  const options = lines.map(l => {
+    const idx = l.indexOf(':');
+    return idx > 0 ? {label: l.slice(0,idx).trim(), desc: l.slice(idx+1).trim()} : {label: l, desc: ''};
+  });
+  if (!state.decisions.custom) state.decisions.custom = [];
+  if (id) {
+    const cd = state.decisions.custom.find(c => c.id === id);
+    if (cd) { cd.question = q; cd.options = options; }
+  } else {
+    state.decisions.custom.push({id:'cd_'+uid(), question:q, options, p1:null, p2:null, locked:false, requireBoth:true});
+  }
+  save(); closeAppModal(); renderDecisions();
+  toast(id ? 'Decision updated!' : 'Decision added!', 'success');
+}
+
+function deleteCustomDecision(id) {
+  if (!confirm('Delete this decision?')) return;
+  state.decisions.custom = (state.decisions.custom||[]).filter(c => c.id !== id);
+  save(); renderDecisions();
+  toast('Decision deleted.', '');
+}
+
+// ─────────────────────────────────────────────
+// PRINTABLES & EXPORT TAB
+// ─────────────────────────────────────────────
+function renderPrintables() {
+  const panel = document.getElementById('panel-printables');
+  const stor  = getStorageSize();
+
+  panel.innerHTML = `
+    <div class="tab-header">
+      <div>
+        <div class="section-title">Printables &amp; Export</div>
+        <div class="section-sub">Generate print-ready documents and back up your data</div>
+      </div>
+    </div>
+
+    <!-- Print section -->
+    <div class="card section-gap">
+      <div class="card-title">Print Documents</div>
+      <div class="print-grid">
+        ${printCard('📊','Dashboard Summary','Overview of your wedding status',  'printDashboard()')}
+        ${printCard('📅','Timeline & Checklist','All phases and tasks by status','printTimeline()')}
+        ${printCard('👥','Guest List','Full guest list with dietary info',        'printGuests()')}
+        ${printCard('🤝','Vendor Contacts','All vendor contact details',          'printVendors()')}
+        ${printCard('🪑','Seating Chart','Table assignments by guest',            'printSeating()')}
+      </div>
+    </div>
+
+    <!-- Backup section -->
+    <div class="card section-gap">
+      <div class="card-title">Data Backup &amp; Restore</div>
+      <div style="background:var(--warn-bg);border:1px solid var(--warn);border-radius:var(--radius-sm);padding:12px 14px;font-size:12px;color:var(--warn);margin-bottom:16px;">
+        ⚠️ <strong>Your data lives only in this browser.</strong> Clearing cookies or browser data will erase everything. Export a backup regularly!
+      </div>
+      <div style="margin-bottom:16px;">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Storage used</div>
+        <div class="storage-bar-bg"><div class="storage-bar-fill" style="width:${Math.min(stor.pct,100)}%;"></div></div>
+        <div style="font-size:12px;color:var(--muted);">${stor.kb} KB used · ~5 MB available · ${stor.pct}% full</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+        <button class="btn btn-primary" onclick="exportJSON()">⬇ Download Backup (JSON)</button>
+        <button class="btn btn-ghost" onclick="triggerJSONImport()">⬆ Restore from Backup</button>
+        <input type="file" id="json-import-input" accept=".json" style="display:none" onchange="handleJSONImport(this)">
+      </div>
+      <div style="font-size:12px;color:var(--muted);">Last saved: auto-saves after every change · File format: JSON · Restoring will overwrite all current data</div>
+    </div>
+
+    <!-- Vendor brief -->
+    <div class="card section-gap">
+      <div class="card-title">Vendor Brief Generator</div>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+        <select class="filter-select" id="brief-vendor-select" onchange="updateVendorBrief()">
+          <option value="">— Select a vendor —</option>
+          ${(state.vendors||[]).map(v => `<option value="${v.id}">${esc(v.name)} (${esc(v.category)})</option>`).join('')}
+        </select>
+        <button class="btn btn-ghost btn-sm" onclick="copyVendorBrief()">📋 Copy to Clipboard</button>
+      </div>
+      <textarea class="brief-ta" id="vendor-brief-text" rows="10" readonly
+        placeholder="Select a vendor above to generate a contact brief you can copy into an email…"></textarea>
+    </div>`;
+}
+
+function printCard(icon, title, desc, fn) {
+  return `<div class="print-card" onclick="${fn}">
+    <div class="print-card-icon">${icon}</div>
+    <div class="print-card-title">${title}</div>
+    <div class="print-card-desc">${desc}</div>
+    <button class="btn btn-ghost btn-sm" style="margin-top:6px;" onclick="event.stopPropagation();${fn}">🖨️ Print</button>
+  </div>`;
+}
+
+function getStorageSize() {
+  try {
+    const str  = localStorage.getItem(STORAGE_KEY) || '';
+    const bytes = new Blob([str]).size;
+    const kb    = (bytes/1024).toFixed(1);
+    const pct   = Math.round(bytes / (5*1024*1024) * 100);
+    return { kb, bytes, pct };
+  } catch(e) { return { kb:'?', bytes:0, pct:0 }; }
+}
+
+function exportJSON() {
+  saveImmediate();
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const date = new Date().toISOString().split('T')[0];
+  a.href=url; a.download=`wedding-backup-${date}.json`; a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup downloaded!', 'success');
+}
+
+function triggerJSONImport() { document.getElementById('json-import-input').click(); }
+
+function handleJSONImport(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (!confirm('Restoring a backup will replace ALL your current data. Continue?')) {
+    input.value=''; return;
+  }
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.wedding) throw new Error('Invalid backup file');
+      state = deepMerge(buildDefaultState(), parsed);
+      saveImmediate();
+      updateHeader();
+      renderCurrentTab();
+      toast('Backup restored!', 'success');
+    } catch(err) {
+      toast('Invalid backup file.', 'error');
+    }
+  };
+  reader.readAsText(file);
+  input.value='';
+}
+
+function updateVendorBrief() {
+  const id = document.getElementById('brief-vendor-select').value;
+  const ta = document.getElementById('vendor-brief-text');
+  if (!id) { ta.value=''; return; }
+  const v = (state.vendors||[]).find(v=>v.id===id);
+  if (!v) return;
+  const w = state.wedding;
+  const balance = (Number(v.quote)||0)-(Number(v.deposit)||0);
+  ta.value = [
+    `VENDOR BRIEF — ${v.name}`,
+    `${'─'.repeat(40)}`,
+    ``,
+    `Wedding: ${w.name1} & ${w.name2}`,
+    `Date:    ${w.date ? fmtDate(w.date) : 'TBD'}`,
+    `Venue:   ${w.location || 'TBD'}`,
+    ``,
+    `VENDOR CONTACT`,
+    `Name:    ${v.name}`,
+    `Contact: ${v.contact || '—'}`,
+    `Phone:   ${v.phone || '—'}`,
+    `Email:   ${v.email || '—'}`,
+    `Website: ${v.website || '—'}`,
+    ``,
+    `FINANCIALS`,
+    `Quote:   ${fmt$(v.quote)}`,
+    `Deposit: ${fmt$(v.deposit)} (paid)`,
+    `Balance: ${fmt$(balance)} (due)`,
+    `Status:  ${v.status}`,
+    ``,
+    v.notes ? `NOTES\n${v.notes}\n` : '',
+    `CONTRACT CHECKLIST`,
+    ...CHECKLIST_KEYS.map(([k,l]) => `  ${(v.checklist||{})[k] ? '✓' : '○'} ${l}`),
+  ].join('\n');
+}
+
+function copyVendorBrief() {
+  const ta = document.getElementById('vendor-brief-text');
+  if (!ta || !ta.value) { toast('Select a vendor first.',''); return; }
+  navigator.clipboard.writeText(ta.value)
+    .then(()=>toast('Copied to clipboard!','success'))
+    .catch(()=>{ ta.select(); document.execCommand('copy'); toast('Copied!','success'); });
+}
+
+function printDashboard() {
+  const budget  = calcBudget();
+  const guests  = calcGuests();
+  const vendors = calcVendors();
+  const phases  = calcTimeline();
+  const urgent  = calcUrgent();
+  const w       = state.wedding;
+  const days    = daysUntil(w.date);
+
+  const w2 = window.open('','_blank');
+  w2.document.write(`<!DOCTYPE html><html><head><title>Wedding Dashboard</title>
+    <style>
+      body{font-family:sans-serif;padding:32px;max-width:900px;margin:0 auto;}
+      h1{font-size:20px;margin-bottom:4px;} .sub{color:#666;font-size:13px;margin-bottom:24px;}
+      .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+      .card{border:1px solid #ddd;border-radius:8px;padding:16px;break-inside:avoid;}
+      .card h3{font-size:11px;font-weight:600;text-transform:uppercase;color:#888;margin-bottom:10px;}
+      .stat{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee;font-size:13px;}
+      .big{font-size:32px;font-weight:800;color:#6B4F8A;}
+      .phase-row{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:12px;}
+      .bar-bg{flex:1;background:#eee;border-radius:4px;height:6px;overflow:hidden;}
+      .bar-fill{height:100%;background:#6B4F8A;border-radius:4px;}
+      .urgent{padding:6px 0;border-bottom:1px solid #eee;font-size:12px;display:flex;justify-content:space-between;}
+    </style></head><body>
+    <h1>Wedding Dashboard — ${esc(w.name1)} &amp; ${esc(w.name2)}</h1>
+    <p class="sub">${w.date?fmtDate(w.date):''} ${w.location?'· '+esc(w.location):''} · Printed ${new Date().toLocaleDateString()}</p>
+    <div class="grid">
+      <div class="card">
+        <h3>At a Glance</h3>
+        <div class="big">${days!==null?Math.max(0,days):'—'}</div>
+        <div style="color:#888;font-size:12px;margin-bottom:10px;">days to go</div>
+        <div class="stat"><span>Guests invited</span><strong>${guests.total}</strong></div>
+        <div class="stat"><span>Confirmed</span><strong>${guests.yes}</strong></div>
+        <div class="stat"><span>Vendors booked</span><strong>${vendors.signed}</strong></div>
+      </div>
+      <div class="card">
+        <h3>Budget Health</h3>
+        <div class="stat"><span>Total Budget</span><strong>${fmt$(budget.total)}</strong></div>
+        <div class="stat"><span>Spent</span><strong>${fmt$(budget.spent)}</strong></div>
+        <div class="stat"><span>Remaining</span><strong>${fmt$(budget.remaining)}</strong></div>
+        <div class="stat"><span>% Used</span><strong>${budget.pct}%</strong></div>
+      </div>
+      <div class="card">
+        <h3>Timeline Progress</h3>
+        ${phases.map(p=>`<div class="phase-row">
+          <span style="min-width:90px;">${esc(p.label)}</span>
+          <div class="bar-bg"><div class="bar-fill" style="width:${p.pct}%;"></div></div>
+          <span style="min-width:32px;text-align:right;">${p.pct}%</span>
+        </div>`).join('')}
+      </div>
+      <div class="card">
+        <h3>Upcoming Deadlines</h3>
+        ${urgent.slice(0,8).map(t=>`<div class="urgent">
+          <span>${esc(t.name)}</span>
+          <strong>${t.days<0?'Overdue':t.days===0?'Today':t.days+'d'}</strong>
+        </div>`).join('') || '<p style="color:#999;font-size:12px;">No urgent deadlines!</p>'}
+      </div>
+    </div>
+    </body></html>`);
+  w2.document.close(); w2.print();
+}
+
+function printGuests() {
+  const list = (state.guests.list||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const dietCounts = {};
+  list.forEach(g=>{ if(g.dietary) dietCounts[g.dietary]=(dietCounts[g.dietary]||0)+1; });
+
+  const w2 = window.open('','_blank');
+  w2.document.write(`<!DOCTYPE html><html><head><title>Guest List</title>
+    <style>
+      body{font-family:sans-serif;padding:32px;}h1{font-size:18px;margin-bottom:4px;}
+      p{color:#666;font-size:13px;margin-bottom:16px;}
+      table{width:100%;border-collapse:collapse;font-size:12px;}
+      th{background:#f5f5f5;padding:6px 10px;text-align:left;border:1px solid #ddd;font-size:11px;}
+      td{padding:6px 10px;border:1px solid #ddd;}
+      tr:nth-child(even) td{background:#fafafa;}
+      .diet{margin-bottom:16px;font-size:13px;}
+    </style></head><body>
+    <h1>Guest List — ${esc(state.wedding.name1)} &amp; ${esc(state.wedding.name2)}</h1>
+    <p>${list.length} guests · ${list.filter(g=>g.rsvp==='yes').length} attending · Printed ${new Date().toLocaleDateString()}</p>
+    ${Object.keys(dietCounts).length?`<div class="diet"><strong>Dietary:</strong> ${Object.entries(dietCounts).map(([d,n])=>`${n} ${d}`).join(' · ')}</div>`:''}
+    <table>
+      <thead><tr><th>#</th><th>Name</th><th>RSVP</th><th>+1</th><th>Dietary</th><th>Table</th><th>Email</th><th>Phone</th></tr></thead>
+      <tbody>${list.map((g,i)=>`<tr>
+        <td>${i+1}</td><td>${esc(g.name)}</td>
+        <td>${{yes:'✓ Yes',no:'✗ No',pending:'⏳'}[g.rsvp]||g.rsvp}</td>
+        <td>${g.plusOne?'✓':''}</td>
+        <td>${esc(g.dietary||'')}</td><td>${esc(g.table||'')}</td>
+        <td>${esc(g.email||'')}</td><td>${esc(g.phone||'')}</td>
+      </tr>`).join('')}</tbody>
+    </table></body></html>`);
+  w2.document.close(); w2.print();
+}
+
+function printVendors() {
+  const list = (state.vendors||[]).slice().sort((a,b)=>a.category.localeCompare(b.category));
+  const w2 = window.open('','_blank');
+  w2.document.write(`<!DOCTYPE html><html><head><title>Vendor Contacts</title>
+    <style>
+      body{font-family:sans-serif;padding:32px;}h1{font-size:18px;margin-bottom:4px;}
+      p{color:#666;font-size:13px;margin-bottom:16px;}
+      table{width:100%;border-collapse:collapse;font-size:12px;}
+      th{background:#f5f5f5;padding:6px 10px;text-align:left;border:1px solid #ddd;font-size:11px;}
+      td{padding:6px 10px;border:1px solid #ddd;}
+      tr:nth-child(even) td{background:#fafafa;}
+    </style></head><body>
+    <h1>Vendor Contacts — ${esc(state.wedding.name1)} &amp; ${esc(state.wedding.name2)}</h1>
+    <p>${list.length} vendors · ${list.filter(v=>v.status==='signed').length} signed · Printed ${new Date().toLocaleDateString()}</p>
+    <table>
+      <thead><tr><th>Vendor</th><th>Category</th><th>Contact</th><th>Phone</th><th>Email</th><th>Cost</th><th>Status</th></tr></thead>
+      <tbody>${list.map(v=>`<tr>
+        <td><strong>${esc(v.name)}</strong></td><td>${esc(v.category)}</td>
+        <td>${esc(v.contact||'')}</td><td>${esc(v.phone||'')}</td>
+        <td>${esc(v.email||'')}</td><td>${fmt$(v.quote)}</td>
+        <td>${esc(v.status)}</td>
+      </tr>`).join('')}</tbody>
+    </table></body></html>`);
+  w2.document.close(); w2.print();
+}
+
+// ─────────────────────────────────────────────
+// SETUP WIZARD
+// ─────────────────────────────────────────────
+let setupStep = 1;
+
+function showSetup(editMode = false) {
+  setupStep = 1;
+  document.getElementById('setup-overlay').classList.remove('hidden');
+  renderSetupStep(editMode);
+}
+
+function renderSetupStep(editMode = false) {
+  const w = state.wedding;
+  const steps = editMode ? 1 : 3;
+  const dots = !editMode ? `
+    <div class="setup-steps">
+      ${[1,2,3].map(i => `<div class="setup-step-dot ${i < setupStep ? 'done' : i === setupStep ? 'active' : ''}"></div>`).join('')}
+    </div>` : '';
+
+  let content = '';
+
+  if (setupStep === 1) {
+    content = `
+      ${dots}
+      <div class="modal-header">
+        ${!editMode ? `<div class="welcome-icon">💍</div>` : ''}
+        <div class="modal-title">${editMode ? 'Wedding Settings' : 'Welcome! Let\'s set up your wedding.'}</div>
+        <div class="modal-sub">${editMode ? 'Update your wedding details below.' : 'Just a few details to get started.'}</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Partner 1 Name</label>
+        <input class="form-input" id="s-name1" value="${esc(w.name1)}" placeholder="e.g. Emma">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Partner 2 Name</label>
+        <input class="form-input" id="s-name2" value="${esc(w.name2)}" placeholder="e.g. James">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Wedding Date</label>
+          <input class="form-input" id="s-date" type="date" value="${esc(w.date)}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input class="form-input" id="s-location" value="${esc(w.location)}" placeholder="e.g. Napa, CA">
+        </div>
+      </div>
+      <div class="modal-footer">
+        ${editMode ? `<button class="btn btn-ghost" onclick="closeSetup()">Cancel</button>` : ''}
+        <button class="btn btn-primary" onclick="${editMode ? 'saveSettings()' : 'nextSetupStep()'}">${editMode ? 'Save Settings' : 'Next →'}</button>
+      </div>`;
+  } else if (setupStep === 2) {
+    content = `
+      ${dots}
+      <div class="modal-header">
+        <div class="modal-title">Budget & Guests</div>
+        <div class="modal-sub">These help auto-calculate your plan.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Total Budget ($)</label>
+        <input class="form-input" id="s-budget" type="number" value="${w.totalBudget || ''}" placeholder="e.g. 50000">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Estimated Guest Count</label>
+        <input class="form-input" id="s-guests" type="number" value="${(state.guests.list || []).length || ''}" placeholder="e.g. 150">
+      </div>
+      <div class="form-group">
+        <label class="form-label">RSVP Deadline</label>
+        <input class="form-input" id="s-rsvp" type="date" value="${esc(state.guests.rsvpDeadline || '')}">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="setupStep=1; renderSetupStep()">← Back</button>
+        <button class="btn btn-primary" onclick="nextSetupStep()">Next →</button>
+      </div>`;
+  } else if (setupStep === 3) {
+    content = `
+      ${dots}
+      <div class="modal-header">
+        <div class="modal-title">All set! 🎉</div>
+        <div class="modal-sub">Your wedding command center is ready.</div>
+      </div>
+      <div style="background:var(--primary-light); border-radius:var(--radius-sm); padding:16px; margin-bottom:16px; font-size:13px; color:var(--primary);">
+        <strong>💡 Quick tip:</strong> All your data is saved locally in this browser. Use <strong>Printables → Export JSON</strong> to back up your data regularly.
+      </div>
+      <div class="form-group">
+        <label class="form-label">Load sample data?</label>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:10px;">Loads an example wedding so you can explore the app. You can clear it anytime.</div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-ghost" style="flex:1;" onclick="completeSetup(false)">Start Fresh</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="completeSetup(true)">Load Sample Data</button>
+        </div>
+      </div>`;
+  }
+
+  document.getElementById('setup-modal').innerHTML = content;
+}
+
+function nextSetupStep() {
+  if (setupStep === 1) {
+    // Save step 1 data
+    state.wedding.name1    = document.getElementById('s-name1').value || 'Partner 1';
+    state.wedding.name2    = document.getElementById('s-name2').value || 'Partner 2';
+    state.wedding.date     = document.getElementById('s-date').value;
+    state.wedding.location = document.getElementById('s-location').value;
+    setupStep = 2;
+  } else if (setupStep === 2) {
+    const budget = parseFloat(document.getElementById('s-budget').value) || 0;
+    state.wedding.totalBudget = budget;
+    state.guests.rsvpDeadline = document.getElementById('s-rsvp').value;
+
+    // Set budget category planned amounts
+    if (budget > 0) {
+      state.budget.categories.forEach(c => {
+        c.planned = Math.round(budget * c.benchmark / 100);
+      });
+    }
+    setupStep = 3;
+  }
+  renderSetupStep();
+}
+
+function completeSetup(loadSample) {
+  if (loadSample) {
+    state = buildSampleState();
+    state.wedding.setupComplete = true;
+  } else {
+    state.wedding.setupComplete = true;
+  }
+  saveImmediate();
+  closeSetup();
+  initApp();
+}
+
+function closeSetup() {
+  document.getElementById('setup-overlay').classList.add('hidden');
+}
+
+function showSetupEdit() {
+  showSetup(true);
+}
+
+function saveSettings() {
+  state.wedding.name1    = document.getElementById('s-name1').value || 'Partner 1';
+  state.wedding.name2    = document.getElementById('s-name2').value || 'Partner 2';
+  state.wedding.date     = document.getElementById('s-date').value;
+  state.wedding.location = document.getElementById('s-location').value;
+  save();
+  closeSetup();
+  updateHeader();
+  renderCurrentTab();
+  toast('Settings saved!', 'success');
+}
+
+// ─────────────────────────────────────────────
+// QUICK EXPORT
+// ─────────────────────────────────────────────
+function quickExport() {
+  try {
+    saveImmediate();
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    const date = new Date().toISOString().split('T')[0];
+    a.href     = url;
+    a.download = `wedding-backup-${date}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Backup downloaded!', 'success');
+  } catch(e) {
+    toast('Export failed.', 'error');
+  }
+}
+
+// ─────────────────────────────────────────────
+// HEADER
+// ─────────────────────────────────────────────
+function updateHeader() {
+  const w = state.wedding;
+  const nameEl = document.getElementById('header-wedding-name');
+  const dateEl = document.getElementById('header-date-badge');
+  if (nameEl) nameEl.textContent = w.name1 && w.name2 ? `· ${w.name1} & ${w.name2}` : '';
+  if (dateEl) dateEl.textContent = w.date ? `${fmtDate(w.date)}` : '';
+}
+
+// ─────────────────────────────────────────────
+// EVENT LISTENERS
+// ─────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Tab clicks
+  document.getElementById('main-nav').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (btn && btn.dataset.tab) switchTab(btn.dataset.tab);
+  });
+  // Close app modal on backdrop click
+  document.getElementById('app-modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeAppModal();
+  });
+});
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+function initApp() {
+  updateHeader();
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('app').style.flexDirection = 'column';
+  renderCurrentTab();
+}
+
+function init() {
+  loadTheme();
+  load();
+  if (!state.wedding.setupComplete) {
+    showSetup();
+  } else {
+    closeSetup();
+    initApp();
+  }
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
